@@ -1,0 +1,7 @@
+{% if messages %}
+  <section class="ss-flash-stack">
+    {% for message in messages %}
+      <div class="ss-flash ss-flash-{{ message.tags|default:'info' }}">{{ message }}</div>
+    {% endfor %}
+  </section>
+{% endif %}

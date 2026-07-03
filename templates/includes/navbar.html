@@ -1,0 +1,38 @@
+{% load static %}
+<header class="ss-navbar">
+  <div class="ss-nav-left">
+    <div class="ss-logo-icon"><img src="{% static 'seasonship-logo.svg' %}" alt="SeasonShip logo" class="ss-logo-mark"></div>
+    <span class="ss-logo-text">SeasonShip</span>
+  </div>
+
+  <nav class="ss-nav-links">
+    <a class="ss-nav-link{% if request.resolver_match.url_name == 'home' %} ss-nav-link-active{% endif %}" href="{% url 'home' %}">Home</a>
+    <a class="ss-nav-link{% if request.resolver_match.url_name == 'internships' or request.resolver_match.url_name == 'apply_internship' or request.resolver_match.url_name == 'internship_applicants' %} ss-nav-link-active{% endif %}" href="{% url 'internships' %}">Internships</a>
+    <a class="ss-nav-link{% if request.resolver_match.url_name == 'reviews' or request.resolver_match.url_name == 'review_detail' %} ss-nav-link-active{% endif %}" href="{% url 'reviews' %}">Reviews</a>
+    <a class="ss-nav-link{% if request.resolver_match.url_name == 'portfolio' or request.resolver_match.url_name == 'edit_profile' %} ss-nav-link-active{% endif %}" href="{% url 'portfolio' %}">Portfolio</a>
+    {% if request.user.role != 'client' %}
+    <a class="ss-nav-link{% if request.resolver_match.url_name == 'saved' %} ss-nav-link-active{% endif %}" href="{% url 'saved' %}">Saved</a>
+    {% endif %}
+  </nav>
+
+  <div class="ss-nav-right">
+    <details class="ss-account-menu">
+      <summary class="ss-account-summary">
+        <span class="ss-avatar-circle">{{ request.user.get_full_name|default:request.user.username|first|upper }}</span>
+      </summary>
+      <div class="ss-profile-dropdown ss-profile-dropdown-open">
+        <div class="ss-profile-dropdown-top">
+          <div class="ss-profile-dropdown-avatar">{{ request.user.get_full_name|default:request.user.username|first|upper }}</div>
+          <div class="ss-profile-dropdown-text">
+            <div class="ss-profile-dropdown-name">{{ request.user.get_full_name|default:request.user.username }}</div>
+            <div class="ss-profile-dropdown-role">{{ request.user.get_role_display }}</div>
+          </div>
+        </div>
+        <a href="{% url 'my_applications' %}" class="ss-profile-dropdown-item">My Applications</a>
+        <a href="{% url 'edit_profile' %}" class="ss-profile-dropdown-item">Edit Profile</a>
+        <a href="{% url 'manage_account' %}" class="ss-profile-dropdown-item">Manage Account</a>
+        <a href="{% url 'logout' %}" class="ss-profile-dropdown-item ss-profile-dropdown-item-danger">Logout</a>
+      </div>
+    </details>
+  </div>
+</header>

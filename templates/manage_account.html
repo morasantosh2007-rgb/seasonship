@@ -1,0 +1,231 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SeasonShip - Manage Account</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{% static 'home.css' %}">
+  <style>
+    .account-main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px 16px 48px;
+      display: grid;
+      gap: 20px;
+    }
+    .account-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 24px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+      padding: 24px;
+    }
+    .account-title {
+      margin: 0 0 8px;
+      color: #0f172a;
+      font-size: 2rem;
+    }
+    .account-subtitle,
+    .account-note {
+      margin: 0;
+      color: #64748b;
+      line-height: 1.7;
+    }
+    .account-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .account-row {
+      padding: 16px;
+      border-radius: 18px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+    .account-label {
+      display: block;
+      margin-bottom: 6px;
+      color: #64748b;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+    .account-value {
+      color: #0f172a;
+      font-weight: 700;
+    }
+    .account-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .account-row input,
+    .account-row textarea,
+    .account-row select {
+      width: 100%;
+      margin-top: 6px;
+      padding: 11px 13px;
+      border-radius: 14px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font: inherit;
+    }
+    .account-row textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+    .errorlist {
+      margin-top: 8px;
+      color: #b91c1c;
+      list-style: none;
+      font-size: 0.88rem;
+    }
+    @media (max-width: 760px) {
+      .account-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body class="ss-body">
+<div class="ss-main-layout">
+  {% include "includes/navbar.html" %}
+  {% include "includes/messages.html" %}
+
+  <main class="account-main">
+    <section class="account-card">
+      <h1 class="account-title">Manage Account</h1>
+      <p class="account-subtitle">Review your account details, update public information, and manage your security from one place.</p>
+    </section>
+
+    <section class="account-card">
+      <div class="account-grid">
+        <div class="account-row">
+          <span class="account-label">Full Name</span>
+          <div class="account-value">{{ user_obj.get_full_name|default:user_obj.username }}</div>
+        </div>
+        <div class="account-row">
+          <span class="account-label">Email</span>
+          <div class="account-value">{{ user_obj.email|default:"Not set" }}</div>
+        </div>
+        <div class="account-row">
+          <span class="account-label">Account Type</span>
+          <div class="account-value">{{ user_obj.get_role_display }}</div>
+        </div>
+        <div class="account-row">
+          <span class="account-label">Joined</span>
+          <div class="account-value">{{ user_obj.date_joined|date:"M d, Y" }}</div>
+        </div>
+        {% if is_client %}
+          <div class="account-row">
+            <span class="account-label">Organization</span>
+            <div class="account-value">{{ user_obj.client_profile.name }}</div>
+          </div>
+          <div class="account-row">
+            <span class="account-label">Client Type</span>
+            <div class="account-value">{{ user_obj.client_profile.get_client_type_display }}</div>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="account-actions">
+        <a href="{% url 'edit_profile' %}" class="ss-btn-primary">Edit Profile</a>
+        <a href="{% url 'my_applications' %}" class="ss-btn-secondary">My Applications</a>
+        <a href="{% url 'logout' %}" class="ss-btn-ghost">Logout</a>
+      </div>
+    </section>
+
+    <section class="account-card">
+      <h2 class="account-title" style="font-size: 1.4rem;">Account Details</h2>
+      <form method="post" class="account-grid">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="profile">
+        <div class="account-row">
+          <span class="account-label">First Name</span>
+          {{ profile_form.first_name }}
+          {{ profile_form.first_name.errors }}
+        </div>
+        <div class="account-row">
+          <span class="account-label">Last Name</span>
+          {{ profile_form.last_name }}
+          {{ profile_form.last_name.errors }}
+        </div>
+        <div class="account-row">
+          <span class="account-label">Email</span>
+          {{ profile_form.email }}
+          {{ profile_form.email.errors }}
+        </div>
+        {% if is_client %}
+          <div class="account-row">
+            <span class="account-label">Organization Name</span>
+            {{ client_form.name }}
+            {{ client_form.name.errors }}
+          </div>
+          <div class="account-row">
+            <span class="account-label">Client Type</span>
+            {{ client_form.client_type }}
+            {{ client_form.client_type.errors }}
+          </div>
+          <div class="account-row">
+            <span class="account-label">Website</span>
+            {{ client_form.website }}
+            {{ client_form.website.errors }}
+          </div>
+          <div class="account-row">
+            <span class="account-label">Location</span>
+            {{ client_form.location }}
+            {{ client_form.location.errors }}
+          </div>
+          <div class="account-row">
+            <span class="account-label">Logo URL</span>
+            {{ client_form.logo_url }}
+            {{ client_form.logo_url.errors }}
+          </div>
+          <div class="account-row" style="grid-column: 1 / -1;">
+            <span class="account-label">Organization Description</span>
+            {{ client_form.description }}
+            {{ client_form.description.errors }}
+          </div>
+        {% endif %}
+        <div class="account-actions" style="grid-column: 1 / -1; margin-top: 0;">
+          <button type="submit" class="ss-btn-primary">Save Account Details</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="account-card">
+      <h2 class="account-title" style="font-size: 1.4rem;">Security</h2>
+      <form method="post" class="account-grid">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="password">
+        <div class="account-row">
+          <span class="account-label">Current Password</span>
+          {{ password_form.current_password }}
+          {{ password_form.current_password.errors }}
+        </div>
+        <div class="account-row">
+          <span class="account-label">New Password</span>
+          {{ password_form.new_password }}
+          {{ password_form.new_password.errors }}
+        </div>
+        <div class="account-row">
+          <span class="account-label">Confirm New Password</span>
+          {{ password_form.confirm_password }}
+          {{ password_form.confirm_password.errors }}
+        </div>
+        <div class="account-actions" style="grid-column: 1 / -1; margin-top: 0;">
+          <button type="submit" class="ss-btn-secondary">Update Password</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="account-card">
+      <p class="account-note">These settings now work for updating your account basics, client organization details, and password. This makes the account center behave much more like a real product settings page.</p>
+    </section>
+  </main>
+</div>
+</body>
+</html>

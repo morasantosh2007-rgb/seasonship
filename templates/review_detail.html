@@ -1,0 +1,156 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SeasonShip - Review Discussion</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{% static 'home.css' %}">
+  <link rel="stylesheet" href="{% static 'review.css' %}">
+</head>
+<body class="ss-body">
+<div class="ss-main-layout">
+  {% include "includes/navbar.html" %}
+  {% include "includes/messages.html" %}
+
+  <main class="reviews-main">
+    <section class="reviews-hero">
+      <h1 class="reviews-title">Review Discussion</h1>
+      <p class="reviews-subtitle">Read the full thread for this internship review and join the conversation.</p>
+      <a href="{% url 'reviews' %}" class="discussion-link">Back to all reviews</a>
+    </section>
+
+    <section class="reviews-cards review-detail-layout">
+      <article class="review-card">
+        <div class="review-header">
+          <div class="review-logo" style="width: 44px; height: 44px; min-width: 44px; overflow: hidden; border-radius: 16px; display: flex; align-items: center; justify-content: center; background: #ffffff; flex-shrink: 0;">
+            {% if review.work.display_logo_url %}
+            <img src="{{ review.work.display_logo_url }}" alt="{{ review.work.display_company_name }} logo" class="review-logo-image" style="width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; display: block; border-radius: 16px;">
+            {% else %}
+            <div class="review-logo-pill">
+              {{ review.work.display_company_name|default:"?"|first|upper }}
+            </div>
+            {% endif %}
+          </div>
+          <div class="review-heading-text">
+            <h2 class="review-company">{{ review.work.display_company_name }}</h2>
+            <p class="review-role">{{ review.work.title }}</p>
+          </div>
+          <div class="review-rating-stars">
+            {% for i in "12345" %}
+              {% if forloop.counter <= review.rating %}
+                <span class="star filled">&#9733;</span>
+              {% else %}
+                <span class="star">&#9734;</span>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+
+        <h3 class="review-title">Internship review by {{ review.reviewer.get_full_name|default:review.reviewer.username }}</h3>
+
+        {% if review.comment %}
+          <p class="review-body">{{ review.comment }}</p>
+        {% endif %}
+
+        <div class="review-footer">
+          <span class="review-meta">Applied participant review | Posted {{ review.created_at|date:"M d, Y" }} | {{ review.created_at|timesince }} ago</span>
+          <span class="comment-count">{{ review.comments_count }} comment{{ review.comments_count|pluralize }}</span>
+        </div>
+
+        {% if review_interactions_enabled %}
+          <div class="review-actions">
+            <form method="post" action="{% url 'submit_review_reaction' review.id 'like' %}" class="reaction-form">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <button type="submit" class="reaction-btn{% if review.user_reaction == 'like' %} reaction-btn-active{% endif %}" {% if not review.can_react %}disabled{% endif %}>
+                <span class="reaction-icon" aria-hidden="true">&#128077;</span>
+                <span class="reaction-label">Like</span>
+                <span>{{ review.likes_count }}</span>
+              </button>
+            </form>
+            <form method="post" action="{% url 'submit_review_reaction' review.id 'dislike' %}" class="reaction-form">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <button type="submit" class="reaction-btn reaction-btn-dislike{% if review.user_reaction == 'dislike' %} reaction-btn-active{% endif %}" {% if not review.can_react %}disabled{% endif %}>
+                <span class="reaction-icon" aria-hidden="true">&#128078;</span>
+                <span class="reaction-label">Dislike</span>
+                <span>{{ review.dislikes_count }}</span>
+              </button>
+            </form>
+          </div>
+
+          {% if review.can_comment %}
+            <form method="post" action="{% url 'submit_review_comment' review.id %}" class="comment-form">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <textarea name="comment" placeholder="Add to this discussion..."></textarea>
+              <button type="submit">Comment</button>
+            </form>
+          {% endif %}
+        {% endif %}
+      </article>
+
+      <section class="review-card">
+        <h2 class="section-title">Discussion</h2>
+        <div class="review-comments">
+          {% if review.thread_comments %}
+            {% for item in review.thread_comments %}
+              <article class="review-comment-thread">
+                <div class="review-comment-item">
+                  <div class="review-comment-meta">{{ item.user.get_full_name|default:item.user.username }} | {{ item.created_at|date:"M d, Y H:i" }}</div>
+                  <p class="review-comment-body">{{ item.comment }}</p>
+                </div>
+
+                {% if item.replies_list %}
+                  <div class="review-replies">
+                    {% for reply in item.replies_list %}
+                      <article class="review-comment-reply-block">
+                        <div class="review-comment-item review-comment-reply">
+                          <div class="review-comment-meta">
+                            {{ reply.user.get_full_name|default:reply.user.username }}
+                            {% if reply.parent and reply.parent.user_id != reply.user_id %}
+                              replying to {{ reply.parent.user.get_full_name|default:reply.parent.user.username }}
+                            {% endif %}
+                            | {{ reply.created_at|date:"M d, Y H:i" }}
+                          </div>
+                          <p class="review-comment-body">{{ reply.comment }}</p>
+                        </div>
+                        {% if review.can_comment %}
+                          <form method="post" action="{% url 'submit_review_comment' review.id %}" class="reply-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <input type="hidden" name="parent_comment_id" value="{{ reply.id }}">
+                            <textarea name="comment" placeholder="Reply to this comment..."></textarea>
+                            <button type="submit">Reply</button>
+                          </form>
+                        {% endif %}
+                      </article>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+
+                {% if review.can_comment %}
+                  <form method="post" action="{% url 'submit_review_comment' review.id %}" class="reply-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <input type="hidden" name="parent_comment_id" value="{{ item.id }}">
+                    <textarea name="comment" placeholder="Reply to this comment..."></textarea>
+                    <button type="submit">Reply</button>
+                  </form>
+                {% endif %}
+              </article>
+            {% endfor %}
+          {% else %}
+            <div class="review-comment-item">
+              <div class="review-comment-meta">Discussion</div>
+              <p class="review-comment-body">No comments yet. This can become the first reply.</p>
+            </div>
+          {% endif %}
+        </div>
+      </section>
+    </section>
+  </main>
+</div>
+</body>
+</html>

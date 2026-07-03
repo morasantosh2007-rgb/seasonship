@@ -1,0 +1,93 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SeasonShip - Saved Internships</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <link rel="stylesheet" href="{% static 'home.css' %}">
+  <link rel="stylesheet" href="{% static 'saved.css' %}">
+</head>
+<body class="ss-body">
+<div class="ss-main-layout">
+  {% include "includes/navbar.html" %}
+  {% include "includes/messages.html" %}
+
+  <main class="saved-main">
+    <section class="saved-hero">
+      <p class="saved-count">
+        You have <strong>{{ saved_count }}</strong> saved internship{{ saved_count|pluralize }}
+      </p>
+    </section>
+
+    <section class="saved-cards">
+      {% for bookmark in saved_items %}
+        {% with work=bookmark.work %}
+        <article class="saved-card">
+          <div class="saved-card-header">
+            <div class="saved-logo-wrap">
+              {% if work.display_logo_url %}
+                <img src="{{ work.display_logo_url }}" alt="{{ work.display_company_name }} logo" class="saved-logo-image">
+              {% else %}
+                <div class="saved-logo-pill">{{ work.display_company_name|default:"?"|first|upper }}</div>
+              {% endif %}
+            </div>
+            <div class="saved-card-title">
+              <h2>{{ work.title }}</h2>
+              <p>{{ work.display_company_name }}</p>
+            </div>
+            <a href="{% url 'remove_saved_internship' work.id %}" class="saved-bookmark">Saved</a>
+          </div>
+
+          <div class="saved-tags-row">
+            {% if work.season %}<span class="saved-tag saved-tag-season">{{ work.season }}</span>{% endif %}
+            {% if work.location %}<span class="saved-tag saved-tag-mode">{{ work.location }}</span>{% endif %}
+            {% if work.duration %}<span class="saved-tag saved-tag-mode">{{ work.duration }}</span>{% endif %}
+          </div>
+
+          <p class="saved-desc">
+            {{ work.description|default:"No description added yet."|truncatechars:150 }}
+          </p>
+
+          <div class="saved-meta-grid">
+            {% if work.start_date %}
+              <div class="saved-meta-row"><span>Starts</span><span>{{ work.start_date|date:"M d, Y" }}</span></div>
+            {% endif %}
+            {% if work.deadline %}
+              <div class="saved-meta-row"><span>Apply by</span><span>{{ work.deadline|date:"M d, Y" }}</span></div>
+            {% endif %}
+            {% if work.openings %}
+              <div class="saved-meta-row"><span>Openings</span><span>{{ work.openings }}</span></div>
+            {% endif %}
+            <div class="saved-meta-row"><span>Saved on</span><span>{{ bookmark.created_at|date:"M d, Y" }}</span></div>
+            {% if work.stipend %}
+              <div class="saved-meta-row"><span>Stipend</span><span>Rs {{ work.stipend }}</span></div>
+            {% endif %}
+          </div>
+
+          <div class="saved-skills">
+            {% if work.skills %}
+              <span class="skill-pill">{{ work.skills }}</span>
+            {% endif %}
+          </div>
+
+          <div class="saved-footer">
+            <a href="{% url 'apply_internship' work.id %}" class="saved-apply-btn">
+              {% if work.id in applied_internship_ids %}Applied{% else %}Open Internship{% endif %}
+            </a>
+          </div>
+        </article>
+        {% endwith %}
+      {% empty %}
+        <article class="saved-empty-card">
+          <h2>No saved internships yet</h2>
+          <p>When you click save on an internship, it will appear here.</p>
+          <a href="{% url 'internships' %}" class="saved-apply-btn">Browse Internships</a>
+        </article>
+      {% endfor %}
+    </section>
+  </main>
+</div>
+</body>
+</html>

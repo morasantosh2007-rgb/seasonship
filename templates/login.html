@@ -1,0 +1,94 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>SeasonShip – Sign In</title>
+  <link rel="stylesheet" href="{% static 'login.css' %}" />
+</head>
+<body class="hero-gradient">
+  <div class="login-root">
+    <!-- Background blobs -->
+    <div class="bg-blobs">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="blob blob-3"></div>
+    </div>
+
+    <div class="login-container">
+      <!-- Logo -->
+      <div class="logo-block">
+        <a href="/" class="logo-link">
+          <div class="logo-icon">
+            ⛵
+          </div>
+          <span class="logo-text">SeasonShip</span>
+        </a>
+        <p class="logo-subtitle">Your gateway to amazing internships</p>
+      </div>
+
+      <!-- Glass login card -->
+      <div class="glass-card">
+        <h1 class="login-title">Sign In</h1>
+
+        <!-- REAL Django form -->
+        <form method="post" class="login-form">
+          {% csrf_token %}
+
+          <!-- Email -->
+          <div class="field-group">
+            <label for="email" class="field-label">Email</label>
+            <div class="field-wrapper">
+              <span class="field-icon">✉️</span>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                class="field-input"
+                placeholder="you@university.edu"
+                required
+              />
+            </div>
+          </div>
+
+          <!-- Password -->
+          <div class="field-group">
+            <label for="password" class="field-label">Password</label>
+            <div class="field-wrapper">
+              <span class="field-icon">🔒</span>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                class="field-input"
+                placeholder="••••••••"
+                required
+              />
+            </div>
+          </div>
+
+          {% if form_error %}
+            <p class="login-message login-message-error">{{ form_error }}</p>
+          {% else %}
+            <p class="login-message"></p>
+          {% endif %}
+
+          <!-- Submit -->
+          <button type="submit" class="btn-gradient">
+            <span>Sign In</span>
+            <span class="btn-arrow">→</span>
+          </button>
+        </form>
+
+        <!-- Sign up text -->
+        <div class="signup-text">
+          <p>
+            Don't have an account?
+            <a href="{% url 'signup' %}" class="signup-link">Sign up</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

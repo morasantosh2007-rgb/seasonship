@@ -1,0 +1,477 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SeasonShip - Portfolio</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <link rel="stylesheet" href="{% static 'home.css' %}">
+  <link rel="stylesheet" href="{% static 'portfolio.css' %}">
+</head>
+<body class="ss-body">
+<div class="ss-main-layout">
+  {% include "includes/navbar.html" %}
+  {% include "includes/messages.html" %}
+
+  <main class="portfolio-main">
+    {% if is_client_portfolio %}
+    <section class="portfolio-hero">
+      <div class="portfolio-hero-copy">
+        <span class="portfolio-badge">Client Profile</span>
+        <h1 class="portfolio-hero-title">{{ client_profile.name }}</h1>
+        <p class="portfolio-hero-text">
+          {{ client_profile.description|default:"Add a richer company description from Manage Account to highlight what makes your organization special." }}
+        </p>
+        <div class="portfolio-hero-meta">
+          <span class="portfolio-meta-pill">{{ projects_count }} posted internship{{ projects_count|pluralize }}</span>
+          <span class="portfolio-meta-pill">{{ open_roles_count }} open role{{ open_roles_count|pluralize }}</span>
+          <span class="portfolio-meta-pill">{{ pending_reviews_count }} pending application{{ pending_reviews_count|pluralize }}</span>
+        </div>
+      </div>
+      <div class="portfolio-resume-card">
+        <p class="resume-card-label">Company Snapshot</p>
+        <h2 class="resume-card-title">{{ client_profile.get_client_type_display }}</h2>
+        <p class="resume-card-text">
+          {% if client_profile.website %}Website: {{ client_profile.website }}{% else %}Add your website in Manage Account so candidates can learn more about your company.{% endif %}
+        </p>
+        <div class="resume-card-actions">
+          {% if client_profile.website %}
+            <a href="{{ client_profile.website }}" class="btn-primary" target="_blank" rel="noopener">Visit Website</a>
+          {% endif %}
+          <a href="{% url 'manage_account' %}" class="btn-ghost">Manage Account</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="portfolio-profile-card">
+      <div class="profile-top">
+        <div class="profile-avatar-wrapper">
+          <div class="profile-avatar-circle">{{ client_profile.name|first|upper }}</div>
+        </div>
+        <div class="profile-text">
+          <h2 class="profile-name">{{ client_profile.name }}</h2>
+          <p class="profile-role">
+            {% if client_profile.location %}{{ client_profile.location }}{% else %}Add your location from Manage Account{% endif %}
+          </p>
+        </div>
+        <a href="{% url 'manage_account' %}" class="btn-outline">Edit Company Profile</a>
+      </div>
+
+      <div class="profile-details">
+        <div class="profile-detail-row">
+          <span>Client Type</span>
+          <span>{{ client_profile.get_client_type_display }}</span>
+        </div>
+        <div class="profile-detail-row">
+          <span>Email</span>
+          <span>{{ user_obj.email|default:"Add your email" }}</span>
+        </div>
+        <div class="profile-detail-row">
+          <span>Website</span>
+          <span>{% if client_profile.website %}<a href="{{ client_profile.website }}" target="_blank" rel="noopener">{{ client_profile.website }}</a>{% else %}Add your website{% endif %}</span>
+        </div>
+      </div>
+
+      <div class="profile-about">
+        <h3>Company Overview</h3>
+        <p>{{ client_profile.description|default:"Use Manage Account to describe your company, domain, products, team culture, and what candidates can expect." }}</p>
+      </div>
+
+      <div class="profile-skills">
+        <h3>Company Specialties</h3>
+        <div class="skill-tags">
+          {% for specialty in client_specialties %}
+            <span class="skill-pill">{{ specialty }}</span>
+          {% empty %}
+            <span class="skill-pill">Add company description and website details to surface specialties here</span>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="portfolio-summary">
+      <div class="completion-card">
+        <h2 class="section-title-small">Company profile completion</h2>
+        <div class="completion-bar">
+          <div class="completion-fill" style="width: {{ profile_completion }}%;"></div>
+        </div>
+        <p class="completion-percent">{{ profile_completion }}% complete</p>
+        <ul class="completion-list">
+          <li class="{% if client_profile.name %}completion-ok{% else %}completion-pending{% endif %}">Public name added</li>
+          <li class="{% if client_profile.location %}completion-ok{% else %}completion-pending{% endif %}">Location shared</li>
+          <li class="{% if client_profile.website %}completion-ok{% else %}completion-pending{% endif %}">Website added</li>
+          <li class="{% if client_profile.description %}completion-ok{% else %}completion-pending{% endif %}">Company description added</li>
+        </ul>
+      </div>
+
+      <div class="quickstats-card">
+        <h2 class="section-title-small">Hiring Snapshot</h2>
+        <ul class="quickstats-list">
+          <li>
+            <span>Internships Posted</span>
+            <span class="quickstats-value">{{ projects_count }}</span>
+          </li>
+          <li>
+            <span>Open Roles</span>
+            <span class="quickstats-value">{{ open_roles_count }}</span>
+          </li>
+          <li>
+            <span>Reviews</span>
+            <span class="quickstats-value">{{ reviews_count }}</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="portfolio-header-row">
+      <div>
+        <h2 class="portfolio-title">Posted Internships</h2>
+        <p class="portfolio-subtitle">A clean overview of the opportunities your company has published on SeasonShip.</p>
+      </div>
+      <a href="{% url 'internships' %}?show_post=1" class="btn-primary">Post Internship</a>
+    </section>
+
+    {% if featured_work %}
+      <section class="featured-project-card">
+        <div class="featured-project-copy">
+          <span class="portfolio-badge">Featured Internship</span>
+          <h2 class="featured-project-title">{{ featured_work.title }}</h2>
+          <p class="featured-project-text">{{ featured_work.description|default:"No description added yet."|truncatechars:220 }}</p>
+          <div class="featured-project-meta">
+            {% if featured_work.location %}<span class="featured-meta-pill">{{ featured_work.location }}</span>{% endif %}
+            {% if featured_work.duration %}<span class="featured-meta-pill">{{ featured_work.duration }}</span>{% endif %}
+            {% if featured_work.stipend %}<span class="featured-meta-pill">Rs {{ featured_work.stipend }}</span>{% endif %}
+          </div>
+        </div>
+        <div class="featured-project-actions">
+          <a href="{% url 'apply_internship' featured_work.id %}" class="btn-primary">Open Internship</a>
+          <a href="{% url 'internship_applicants' featured_work.id %}" class="btn-ghost">View Applicants</a>
+        </div>
+      </section>
+    {% endif %}
+
+    <section class="portfolio-projects">
+      {% for item in client_works %}
+        <article class="project-card">
+          <div class="project-cover">
+            <div class="project-cover-top">
+              <span class="project-cover-badge">Internship</span>
+              <span class="project-cover-rating">{{ item.status|title }}</span>
+            </div>
+            <div class="project-cover-content">
+              <div class="project-cover-text">{{ item.title }}</div>
+              <div class="project-cover-company">{{ client_profile.name }}</div>
+            </div>
+          </div>
+
+          <div class="project-body">
+            <div class="project-role-row">
+              <span class="project-role">{{ item.location|default:"Location not specified" }}</span>
+              {% if item.start_date %}
+                <span class="project-dates">{{ item.start_date|date:"M d, Y" }}</span>
+              {% endif %}
+            </div>
+            <p class="project-desc">{{ item.description|default:"Add a fuller internship description so candidates understand the role."|truncatechars:150 }}</p>
+            <div class="project-tags">
+              {% if item.duration %}<span class="project-tag">{{ item.duration }}</span>{% endif %}
+              {% if item.skills %}<span class="project-tag">{{ item.skills }}</span>{% endif %}
+              {% if item.stipend %}<span class="project-tag">Rs {{ item.stipend }}</span>{% endif %}
+            </div>
+          </div>
+
+          <div class="project-footer">
+            <div class="project-proof">
+              <a href="{% url 'apply_internship' item.id %}" class="btn-ghost">Open</a>
+              <a href="{% url 'internship_applicants' item.id %}" class="btn-outline">Applicants</a>
+            </div>
+          </div>
+        </article>
+      {% empty %}
+        <article class="empty-project-card">
+          <h3>No internships posted yet</h3>
+          <p>Post an internship to make your client portfolio feel complete and discoverable.</p>
+        </article>
+      {% endfor %}
+    </section>
+    {% else %}
+    <section class="portfolio-hero">
+      <div class="portfolio-hero-copy">
+        <span class="portfolio-badge">Portfolio Hub</span>
+        <h1 class="portfolio-hero-title">Build a portfolio that feels current, credible, and ready to share.</h1>
+        <p class="portfolio-hero-text">Add projects from your files, upload your resume, and keep all your work in one polished profile.</p>
+        <div class="portfolio-hero-meta">
+          <span class="portfolio-meta-pill">{{ profile_completion }}% complete</span>
+          <span class="portfolio-meta-pill">{{ projects_count }} project{{ projects_count|pluralize }}</span>
+          <span class="portfolio-meta-pill">{{ reviews_count }} review{{ reviews_count|pluralize }}</span>
+        </div>
+      </div>
+      <div class="portfolio-resume-card">
+        <p class="resume-card-label">Resume Vault</p>
+        {% if profile.resume_file %}
+          <h2 class="resume-card-title">Your resume is uploaded</h2>
+          <p class="resume-card-text">Keep it updated so applications always show your latest work.</p>
+          <div class="resume-card-actions">
+            <a href="{{ profile.resume_file.url }}" class="btn-primary" target="_blank" rel="noopener">Open Resume</a>
+            <a href="{{ profile.resume_file.url }}" class="btn-ghost" download>Download</a>
+          </div>
+          {% if profile.resume_is_image %}
+            <div class="resume-preview">
+              <img src="{{ profile.resume_file.url }}" alt="Resume preview" class="resume-preview-image">
+            </div>
+          {% endif %}
+        {% else %}
+          <h2 class="resume-card-title">No resume uploaded yet</h2>
+          <p class="resume-card-text">Upload a PDF, document, or photo version of your resume from the profile form below.</p>
+          <a href="#portfolio-profile-form" class="resume-cta-link">Upload Resume</a>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="portfolio-profile-card">
+      <div class="profile-top">
+        <div class="profile-avatar-wrapper">
+          <div class="profile-avatar-circle">
+            {{ user_obj.first_name|default:user_obj.username|first|upper }}
+          </div>
+        </div>
+        <div class="profile-text">
+          <h2 class="profile-name">
+            {% if user_obj.first_name or user_obj.last_name %}
+              {{ user_obj.first_name }} {{ user_obj.last_name }}
+            {% else %}
+              {{ user_obj.username }}
+            {% endif %}
+          </h2>
+          <p class="profile-role">{{ profile.headline|default:"Add a headline to describe what you build." }}</p>
+        </div>
+        <a href="{% url 'edit_profile' %}" class="btn-outline">Edit Profile</a>
+      </div>
+
+      <div class="profile-details">
+        <div class="profile-detail-row">
+          <span>Email</span>
+          <span>{{ user_obj.email|default:"Add your email" }}</span>
+        </div>
+        <div class="profile-detail-row">
+          <span>Education</span>
+          <span>{{ profile.institution|default:"Add your institution" }}</span>
+        </div>
+        <div class="profile-detail-row">
+          <span>Graduation</span>
+          <span>{{ profile.graduation_year|default:"Add your graduation year" }}</span>
+        </div>
+      </div>
+
+      <div class="profile-about">
+        <h3>About</h3>
+        <p>{{ profile.bio|default:"Tell recruiters, mentors, or reviewers what kind of work you enjoy and what you are building." }}</p>
+      </div>
+
+      <div class="profile-skills">
+        <h3>Skills</h3>
+        <div class="skill-tags">
+          {% for s in skills %}
+            <span class="skill-pill">{{ s }}</span>
+          {% empty %}
+            <span class="skill-pill">Add skills from the profile form below</span>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="portfolio-summary">
+      <div class="completion-card">
+        <h2 class="section-title-small">Profile completion</h2>
+        <div class="completion-bar">
+          <div class="completion-fill" style="width: {{ profile_completion }}%;"></div>
+        </div>
+        <p class="completion-percent">{{ profile_completion }}% complete</p>
+        <ul class="completion-list">
+          <li class="{% if user_obj.first_name or user_obj.last_name %}completion-ok{% else %}completion-pending{% endif %}">Basic info</li>
+          <li class="{% if skills %}completion-ok{% else %}completion-pending{% endif %}">Skills added</li>
+          <li class="{% if profile.resume_file %}completion-ok{% else %}completion-pending{% endif %}">Resume uploaded</li>
+          <li class="{% if projects_count %}completion-ok{% else %}completion-pending{% endif %}">Projects published</li>
+        </ul>
+      </div>
+
+      <div class="quickstats-card">
+        <h2 class="section-title-small">Momentum</h2>
+        <ul class="quickstats-list">
+          <li>
+            <span>Projects</span>
+            <span class="quickstats-value">{{ projects_count }}</span>
+          </li>
+          <li>
+            <span>Skills</span>
+            <span class="quickstats-value">{{ skills_count }}</span>
+          </li>
+          <li>
+            <span>Reviews</span>
+            <span class="quickstats-value">{{ reviews_count }}</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="portfolio-workspace">
+      <article class="workspace-card">
+        <div class="workspace-head">
+          <div>
+            <p class="workspace-kicker">Profile</p>
+            <h2 class="workspace-title">Update your public portfolio</h2>
+          </div>
+        </div>
+        <form method="post" enctype="multipart/form-data" class="workspace-form" id="portfolio-profile-form">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="save_profile">
+          <div class="workspace-spotlight workspace-spotlight-resume">
+            <div>
+              <p class="workspace-spotlight-label">Resume Upload</p>
+              <h3 class="workspace-spotlight-title">Drop in your latest resume or profile snapshot</h3>
+            </div>
+            <span class="workspace-spotlight-chip">PDF, doc, image</span>
+          </div>
+          <div class="form-grid">
+            {% for field in profile_form %}
+              <div class="profile-form-field{% if field.name == 'bio' %} profile-form-field-wide{% endif %}">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}
+                  <p class="profile-form-help">{{ field.help_text }}</p>
+                {% endif %}
+                {% if field.errors %}
+                  <div class="profile-form-error">{{ field.errors|striptags }}</div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+          <div class="workspace-actions">
+            <button type="submit" class="btn-primary btn-feature btn-resume">Upload Resume & Save Profile</button>
+          </div>
+        </form>
+      </article>
+
+      <article class="workspace-card">
+        <div class="workspace-head">
+          <div>
+            <p class="workspace-kicker">Projects</p>
+            <h2 class="workspace-title">Add a project from your files</h2>
+          </div>
+        </div>
+        <form method="post" enctype="multipart/form-data" class="workspace-form" id="portfolio-project-form">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="add_project">
+          <div class="workspace-spotlight workspace-spotlight-project">
+            <div>
+              <p class="workspace-spotlight-label">Project Builder</p>
+              <h3 class="workspace-spotlight-title">Add a standout project with a file, link, and your stack</h3>
+            </div>
+            <span class="workspace-spotlight-chip">Trending now</span>
+          </div>
+          <div class="form-grid">
+            {% for field in project_form %}
+              <div class="profile-form-field{% if field.name == 'description' %} profile-form-field-wide{% endif %}">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                  <div class="profile-form-error">{{ field.errors|striptags }}</div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+          <div class="workspace-actions">
+            <button type="submit" class="btn-primary btn-feature btn-project">Add Project to Portfolio</button>
+          </div>
+        </form>
+      </article>
+    </section>
+
+    <section class="portfolio-header-row">
+      <div>
+        <h2 class="portfolio-title">My Portfolio</h2>
+        <p class="portfolio-subtitle">Showcase your strongest work with files, links, ratings, and a sharper visual presentation.</p>
+      </div>
+    </section>
+
+    {% if featured_project %}
+      <section class="featured-project-card">
+        <div class="featured-project-copy">
+          <span class="portfolio-badge">Featured Project</span>
+          <h2 class="featured-project-title">{{ featured_project.title }}</h2>
+          <p class="featured-project-text">{{ featured_project.description|default:"No description added yet." }}</p>
+          <div class="featured-project-meta">
+            {% if featured_project.role %}<span class="featured-meta-pill">{{ featured_project.role }}</span>{% endif %}
+            <span class="featured-meta-pill">Rating {{ featured_project.self_rating }}/5</span>
+            {% if featured_project.completion_date %}<span class="featured-meta-pill">{{ featured_project.completion_date|date:"M Y" }}</span>{% endif %}
+          </div>
+        </div>
+        <div class="featured-project-actions">
+          {% if featured_project.project_url %}
+            <a href="{{ featured_project.project_url }}" class="btn-primary" target="_blank" rel="noopener">Open Link</a>
+          {% endif %}
+          {% if featured_project.attachment %}
+            <a href="{{ featured_project.attachment.url }}" class="btn-ghost" target="_blank" rel="noopener">View File</a>
+          {% endif %}
+        </div>
+      </section>
+    {% endif %}
+
+    <section class="portfolio-projects">
+      {% for item in portfolio_items %}
+        <article class="project-card">
+          <div class="project-cover{% if item.attachment_is_image %} project-cover-image{% endif %}">
+            {% if item.attachment_is_image %}
+              <img src="{{ item.attachment.url }}" alt="{{ item.title }}" class="project-cover-media">
+            {% endif %}
+            <div class="project-cover-gradient"></div>
+            <div class="project-cover-top">
+              <span class="project-cover-badge">Portfolio Project</span>
+              <span class="project-cover-rating">{{ item.self_rating }}/5</span>
+            </div>
+            <div class="project-cover-content">
+              <div class="project-cover-text">{{ item.title }}</div>
+              <div class="project-cover-company">{{ item.role|default:"Independent Project" }}</div>
+            </div>
+          </div>
+
+          <div class="project-body">
+            <div class="project-role-row">
+              <span class="project-role">{{ item.role|default:"Portfolio project" }}</span>
+              {% if item.completion_date %}
+                <span class="project-dates">{{ item.completion_date|date:"M d, Y" }}</span>
+              {% endif %}
+            </div>
+            <p class="project-desc">{{ item.description|default:"Add project highlights, responsibilities, and results to make this card stronger." }}</p>
+            <div class="project-tags">
+              {% for tag in item.tech_stack_list %}
+                <span class="project-tag">{{ tag }}</span>
+              {% empty %}
+                <span class="project-tag">Add your stack</span>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="project-footer">
+            <div class="project-proof">
+              {% if item.attachment %}
+                <a href="{{ item.attachment.url }}" class="btn-ghost" target="_blank" rel="noopener">View File</a>
+              {% endif %}
+              {% if item.project_url %}
+                <a href="{{ item.project_url }}" class="btn-outline" target="_blank" rel="noopener">Open Link</a>
+              {% endif %}
+            </div>
+          </div>
+        </article>
+      {% empty %}
+        <article class="empty-project-card">
+          <h3>No projects added yet</h3>
+          <p>Use the add project form above to upload screenshots, decks, code exports, PDFs, or any supporting project file.</p>
+        </article>
+      {% endfor %}
+    </section>
+    {% endif %}
+  </main>
+</div>
+</body>
+</html>

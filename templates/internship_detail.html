@@ -1,0 +1,831 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SeasonShip - Internship Details</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{% static 'home.css' %}">
+  <link rel="stylesheet" href="{% static 'internships.css' %}">
+  <style>
+    .detail-main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 16px 56px;
+    }
+    .detail-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      color: #64748b;
+      font-size: 0.98rem;
+    }
+    .detail-breadcrumb a {
+      color: #64748b;
+      text-decoration: none;
+    }
+    .detail-hero {
+      background:
+        radial-gradient(circle at top right, rgba(14, 165, 233, 0.16), transparent 28%),
+        linear-gradient(135deg, #eef7ff 0%, #f8fbff 50%, #ffffff 100%);
+      border: 1px solid #dbeafe;
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: 0 18px 44px rgba(15, 23, 42, 0.08);
+      margin-bottom: 22px;
+    }
+    .hero-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      align-items: flex-start;
+      margin-bottom: 22px;
+    }
+    .hero-company {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+    }
+    .detail-logo-wrap {
+      width: 72px;
+      height: 72px;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #ffffff;
+      border: 1px solid #dbeafe;
+      box-shadow: 0 14px 28px rgba(15, 23, 42, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .detail-logo-image {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      background: #ffffff;
+    }
+    .detail-logo-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #ffffff;
+      font-size: 1.4rem;
+      font-weight: 800;
+    }
+    .detail-title {
+      margin: 0 0 8px;
+      font-size: clamp(2rem, 3vw, 3rem);
+      line-height: 1.08;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .detail-company {
+      margin: 0 0 12px;
+      font-size: 1.08rem;
+      color: #475569;
+      font-weight: 600;
+    }
+    .hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .hero-tag {
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      color: #0f172a;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+    .hero-pill {
+      min-width: 190px;
+      padding: 18px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+    .hero-pill-label {
+      margin: 0 0 6px;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .hero-pill-value {
+      margin: 0;
+      color: #0f172a;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border: 1px solid #e2e8f0;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    .metric-card {
+      padding: 20px;
+      border-right: 1px solid #e2e8f0;
+    }
+    .metric-card:last-child {
+      border-right: none;
+    }
+    .metric-label {
+      margin: 0 0 8px;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .metric-value {
+      margin: 0;
+      color: #0f172a;
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+    .metric-note {
+      margin-top: 6px;
+      color: #64748b;
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+    .detail-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 24px;
+      align-items: start;
+    }
+    .content-stack {
+      display: grid;
+      gap: 20px;
+    }
+    .section-card,
+    .action-card,
+    .review-card,
+    .similar-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 24px;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.06);
+    }
+    .section-card,
+    .review-card,
+    .similar-card {
+      padding: 24px;
+    }
+    .section-title {
+      margin: 0 0 14px;
+      color: #0f172a;
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+    .section-text {
+      margin: 0;
+      color: #475569;
+      line-height: 1.8;
+      white-space: pre-line;
+    }
+    .highlights-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .highlight-item {
+      padding: 18px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+      border: 1px solid #e2e8f0;
+    }
+    .highlight-label {
+      margin: 0 0 8px;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .highlight-value {
+      margin: 0;
+      color: #0f172a;
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .chip {
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: #334155;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+    .about-company {
+      display: grid;
+      gap: 14px;
+    }
+    .company-link {
+      color: #0284c7;
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .action-card {
+      padding: 22px;
+      position: sticky;
+      top: 20px;
+    }
+    .action-title {
+      margin: 0 0 12px;
+      color: #0f172a;
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+    .action-subtitle {
+      margin: 0 0 16px;
+      color: #64748b;
+      line-height: 1.65;
+    }
+    .action-list {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .action-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e2e8f0;
+      color: #475569;
+    }
+    .action-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .action-row strong {
+      color: #0f172a;
+      text-align: right;
+    }
+    .apply-btn-detail,
+    .save-btn-detail,
+    .review-toggle,
+    .submit-review-btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .apply-btn-detail {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #ffffff;
+      box-shadow: 0 14px 28px rgba(37, 99, 235, 0.2);
+    }
+    .save-btn-detail {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      border-radius: 14px;
+      padding: 14px 18px;
+      text-decoration: none;
+      background: #ffffff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      font-size: 1rem;
+      font-weight: 700;
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.08);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      margin-bottom: 12px;
+    }
+    .save-btn-detail.saved {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 14px 28px rgba(22, 163, 74, 0.2);
+    }
+    .review-toggle {
+      background: #eff6ff;
+      color: #1d4ed8;
+      margin-bottom: 16px;
+    }
+    .submit-review-btn {
+      background: #0f766e;
+      color: #ffffff;
+    }
+    .apply-btn-detail:hover,
+    .save-btn-detail:hover,
+    .review-toggle:hover,
+    .submit-review-btn:hover {
+      transform: translateY(-1px);
+    }
+    .applied-message,
+    .muted-message {
+      margin: 0;
+      padding: 14px 16px;
+      border-radius: 16px;
+      font-weight: 700;
+      line-height: 1.6;
+    }
+    .applied-message {
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+    }
+    .muted-message {
+      background: #f8fafc;
+      color: #475569;
+      border: 1px solid #e2e8f0;
+    }
+    .review-form {
+      display: none;
+    }
+    .review-form.show {
+      display: block;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 700;
+      color: #334155;
+    }
+    .form-textarea {
+      width: 100%;
+      min-height: 110px;
+      padding: 12px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      font-size: 1rem;
+      resize: vertical;
+    }
+    .rating-stars {
+      display: flex;
+      gap: 4px;
+      flex-direction: row-reverse;
+      justify-content: flex-end;
+      margin-bottom: 8px;
+    }
+    .star-radio {
+      display: none;
+    }
+    .star-label {
+      font-size: 1.7rem;
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+    .star-radio:checked ~ .star-label,
+    .star-label:hover,
+    .star-label:hover ~ .star-label {
+      color: #f59e0b;
+    }
+    .existing-reviews {
+      display: grid;
+      gap: 14px;
+      margin-top: 18px;
+    }
+    .review-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 18px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+    }
+    .review-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      align-items: flex-start;
+    }
+    .reviewer-name {
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .review-date {
+      color: #64748b;
+      font-size: 0.92rem;
+    }
+    .review-rating {
+      display: flex;
+      gap: 2px;
+      margin-bottom: 8px;
+    }
+    .review-star {
+      color: #f59e0b;
+      font-size: 1.1rem;
+    }
+    .review-comment {
+      margin: 0;
+      color: #475569;
+      line-height: 1.7;
+    }
+    .similar-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .similar-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 18px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+    }
+    .similar-item-title {
+      margin: 0 0 6px;
+      color: #0f172a;
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+    .similar-item-company {
+      margin: 0 0 12px;
+      color: #64748b;
+      font-weight: 600;
+    }
+    .similar-item-meta {
+      margin: 0 0 16px;
+      color: #475569;
+      line-height: 1.7;
+      font-size: 0.95rem;
+    }
+    .similar-link {
+      color: #0284c7;
+      text-decoration: none;
+      font-weight: 700;
+    }
+    @media (max-width: 1024px) {
+      .detail-shell {
+        grid-template-columns: 1fr;
+      }
+      .action-card {
+        position: static;
+      }
+      .hero-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .metric-card:nth-child(2) {
+        border-right: none;
+      }
+      .metric-card:nth-child(-n+2) {
+        border-bottom: 1px solid #e2e8f0;
+      }
+      .similar-list {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 760px) {
+      .hero-head,
+      .hero-company,
+      .review-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .hero-metrics,
+      .highlights-grid {
+        grid-template-columns: 1fr;
+      }
+      .metric-card {
+        border-right: none;
+        border-bottom: 1px solid #e2e8f0;
+      }
+      .metric-card:last-child {
+        border-bottom: none;
+      }
+    }
+  </style>
+</head>
+<body class="ss-body">
+<div class="ss-main-layout">
+  {% include "includes/navbar.html" %}
+  {% include "includes/messages.html" %}
+
+  <main class="detail-main">
+    <div class="detail-breadcrumb">
+      <a href="{% url 'home' %}">Home</a>
+      <span>&rsaquo;</span>
+      <a href="{% url 'internships' %}">Internships</a>
+      <span>&rsaquo;</span>
+      <span>{{ work.title }}</span>
+    </div>
+
+    <section class="detail-hero">
+      <div class="hero-head">
+        <div class="hero-company">
+          <div class="detail-logo-wrap">
+            {% if work.display_logo_url %}
+              <img src="{{ work.display_logo_url }}" alt="{{ work.display_company_name }} logo" class="detail-logo-image">
+            {% else %}
+              <div class="detail-logo-fallback">{{ work.display_company_name|slice:":1"|upper }}</div>
+            {% endif %}
+          </div>
+          <div>
+            <h1 class="detail-title">{{ work.title }}</h1>
+            <p class="detail-company">{{ work.display_company_name }}</p>
+            <div class="hero-tags">
+              {% if work.location %}<span class="hero-tag">{{ work.location }}</span>{% endif %}
+              {% if work.start_date %}<span class="hero-tag">Starts {{ work.start_date|date:"M d, Y" }}</span>{% endif %}
+              {% if work.duration %}<span class="hero-tag">{{ work.duration }}</span>{% endif %}
+              {% if work.season %}<span class="hero-tag">{{ work.season }}</span>{% endif %}
+              {% if work.skills %}<span class="hero-tag">{{ work.skills }}</span>{% endif %}
+              {% if work.openings %}<span class="hero-tag">{{ work.openings }} opening{{ work.openings|pluralize }}</span>{% endif %}
+              <span class="hero-tag">{{ applicants_count }} applicant{{ applicants_count|pluralize }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-pill">
+          <p class="hero-pill-label">Application Window</p>
+          <p class="hero-pill-value">
+            {% if work.deadline %}
+              Apply by {{ work.deadline|date:"M d, Y" }}
+            {% else %}
+              Open until filled
+            {% endif %}
+          </p>
+        </div>
+      </div>
+
+      <div class="hero-metrics">
+        <div class="metric-card">
+          <p class="metric-label">Stipend</p>
+          <p class="metric-value">
+            {% if work.stipend %}Rs {{ work.stipend }}{% else %}Not specified{% endif %}
+          </p>
+          <div class="metric-note">Compensation shared by the recruiter</div>
+        </div>
+        <div class="metric-card">
+          <p class="metric-label">Location</p>
+          <p class="metric-value">{{ work.location|default:"Flexible / Not specified" }}</p>
+          <div class="metric-note">Work mode and city can be discussed further</div>
+        </div>
+        <div class="metric-card">
+          <p class="metric-label">Reviews</p>
+          <p class="metric-value">{{ reviews|length }}</p>
+          <div class="metric-note">Participant review{{ reviews|length|pluralize }}</div>
+        </div>
+        <div class="metric-card">
+          <p class="metric-label">Posted By</p>
+          <p class="metric-value">{{ work.client.user.get_full_name|default:work.client.user.username }}</p>
+          <div class="metric-note">Contact: {{ work.client.user.email|default:"Not shared" }}</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="detail-shell">
+      <div class="content-stack">
+        {% if work.description %}
+          <section class="section-card">
+            <h2 class="section-title">About the Internship</h2>
+            <p class="section-text">{{ work.description }}</p>
+          </section>
+        {% endif %}
+
+        <section class="section-card">
+          <h2 class="section-title">Internship Snapshot</h2>
+          <div class="highlights-grid">
+            <div class="highlight-item">
+              <p class="highlight-label">Start Date</p>
+              <p class="highlight-value">{{ work.start_date|date:"M d, Y"|default:"To be announced" }}</p>
+            </div>
+            <div class="highlight-item">
+              <p class="highlight-label">Apply By</p>
+              <p class="highlight-value">
+                {% if work.deadline %}
+                  {{ work.deadline|date:"M d, Y" }}
+                {% else %}
+                  No deadline announced
+                {% endif %}
+              </p>
+            </div>
+            <div class="highlight-item">
+              <p class="highlight-label">Duration</p>
+              <p class="highlight-value">{{ work.duration|default:"To be discussed" }}</p>
+            </div>
+            <div class="highlight-item">
+              <p class="highlight-label">Openings</p>
+              <p class="highlight-value">{{ work.openings|default:"Not specified" }}</p>
+            </div>
+          </div>
+        </section>
+
+        {% if work.requirements %}
+          <section class="section-card">
+            <h2 class="section-title">Who Can Apply</h2>
+            <p class="section-text">{{ work.requirements }}</p>
+          </section>
+        {% endif %}
+
+        <section class="section-card">
+          <h2 class="section-title">Quick Highlights</h2>
+          <div class="chip-list">
+            {% if work.skills %}<span class="chip">{{ work.skills }}</span>{% endif %}
+            {% if work.location %}<span class="chip">{{ work.location }}</span>{% endif %}
+            {% if work.duration %}<span class="chip">{{ work.duration }}</span>{% endif %}
+            {% if work.openings %}<span class="chip">{{ work.openings }} opening{{ work.openings|pluralize }}</span>{% endif %}
+            {% if work.season %}<span class="chip">{{ work.season }}</span>{% endif %}
+            {% if work.stipend %}<span class="chip">Stipend available</span>{% endif %}
+            {% if work.deadline %}<span class="chip">Deadline set</span>{% else %}<span class="chip">Open application</span>{% endif %}
+          </div>
+        </section>
+
+        <section class="section-card">
+          <h2 class="section-title">About {{ work.display_company_name }}</h2>
+          <div class="about-company">
+            <p class="section-text">
+              {% if work.client.description %}
+                {{ work.client.description }}
+              {% else %}
+                {{ work.display_company_name }} is posting this opportunity through SeasonShip. Candidates can use this page to understand the role,
+                requirements, and application timeline before applying.
+              {% endif %}
+            </p>
+            {% if work.client.website %}
+              <a href="{{ work.client.website }}" class="company-link" target="_blank" rel="noopener noreferrer">Visit company website</a>
+            {% endif %}
+          </div>
+        </section>
+
+        {% if can_review %}
+          <section class="review-card">
+            <button class="review-toggle" id="reviewToggle">Write a Review</button>
+
+            <form method="post" action="{% url 'submit_review' work.id %}" class="review-form" id="reviewForm">
+              {% csrf_token %}
+              <div class="form-group">
+                <label class="form-label">Rating</label>
+                <div class="rating-stars">
+                  <input type="radio" name="rating" value="5" id="star5" class="star-radio">
+                  <label for="star5" class="star-label">&#9733;</label>
+                  <input type="radio" name="rating" value="4" id="star4" class="star-radio">
+                  <label for="star4" class="star-label">&#9733;</label>
+                  <input type="radio" name="rating" value="3" id="star3" class="star-radio">
+                  <label for="star3" class="star-label">&#9733;</label>
+                  <input type="radio" name="rating" value="2" id="star2" class="star-radio">
+                  <label for="star2" class="star-label">&#9733;</label>
+                  <input type="radio" name="rating" value="1" id="star1" class="star-radio">
+                  <label for="star1" class="star-label">&#9733;</label>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="comment" class="form-label">Comment</label>
+                <textarea name="comment" id="comment" class="form-textarea" placeholder="Share what stood out about this internship..."></textarea>
+              </div>
+              <button type="submit" class="submit-review-btn">Submit Review</button>
+            </form>
+
+            <div class="existing-reviews">
+              <h2 class="section-title">Reviews for This Internship</h2>
+              {% if reviews %}
+                {% for review in reviews %}
+                  <article class="review-item">
+                    <div class="review-header">
+                      <div>
+                        <div class="reviewer-name">{{ review.reviewer.get_full_name|default:review.reviewer.username }}</div>
+                        <div class="review-date">{{ review.created_at|date:"M d, Y" }}</div>
+                      </div>
+                    </div>
+                    <div class="review-rating">
+                      {% for i in "12345" %}
+                        {% if forloop.counter <= review.rating %}
+                          <span class="review-star">&#9733;</span>
+                        {% else %}
+                          <span class="review-star" style="color: #cbd5e1;">&#9733;</span>
+                        {% endif %}
+                      {% endfor %}
+                    </div>
+                    {% if review.comment %}
+                      <p class="review-comment">{{ review.comment }}</p>
+                    {% endif %}
+                  </article>
+                {% endfor %}
+              {% else %}
+                <p class="muted-message">No reviews yet. This can become the first review for this opportunity.</p>
+              {% endif %}
+            </div>
+          </section>
+        {% elif can_apply %}
+          <section class="review-card">
+            <h2 class="section-title">Reviews for This Internship</h2>
+            <p class="muted-message">You can write a review for this internship only after you apply to it.</p>
+          </section>
+        {% endif %}
+
+        {% if similar_works %}
+          <section class="similar-card">
+            <h2 class="section-title">Similar Internships You Can Explore</h2>
+            <div class="similar-list">
+              {% for item in similar_works %}
+                <article class="similar-item">
+                  <h3 class="similar-item-title">{{ item.title }}</h3>
+                  <p class="similar-item-company">{{ item.display_company_name }}</p>
+                  <p class="similar-item-meta">
+                    {% if item.location %}{{ item.location }}<br>{% endif %}
+                    {% if item.stipend %}Rs {{ item.stipend }} stipend<br>{% endif %}
+                    {% if item.deadline %}Apply by {{ item.deadline|date:"M d, Y" }}{% endif %}
+                  </p>
+                  <a href="{% url 'apply_internship' item.id %}" class="similar-link">View internship</a>
+                </article>
+              {% endfor %}
+            </div>
+          </section>
+        {% endif %}
+      </div>
+
+      <aside class="action-card">
+        <h2 class="action-title">Apply for This Internship</h2>
+        <p class="action-subtitle">
+          Review the opportunity summary here, then apply when you are ready. This side card is meant to feel like a focused action panel, similar to the type of layout you shared.
+        </p>
+
+        <div class="action-list">
+          <div class="action-row">
+            <span>Company</span>
+            <strong>{{ work.display_company_name }}</strong>
+          </div>
+          <div class="action-row">
+            <span>Start Date</span>
+            <strong>{% if work.start_date %}{{ work.start_date|date:"M d, Y" }}{% else %}TBA{% endif %}</strong>
+          </div>
+          <div class="action-row">
+            <span>Apply By</span>
+            <strong>{% if work.deadline %}{{ work.deadline|date:"M d, Y" }}{% else %}Open{% endif %}</strong>
+          </div>
+          <div class="action-row">
+            <span>Duration</span>
+            <strong>{{ work.duration|default:"TBA" }}</strong>
+          </div>
+          <div class="action-row">
+            <span>Openings</span>
+            <strong>{{ work.openings|default:"Not specified" }}</strong>
+          </div>
+          <div class="action-row">
+            <span>Stipend</span>
+            <strong>{% if work.stipend %}Rs {{ work.stipend }}{% else %}Not specified{% endif %}</strong>
+          </div>
+          <div class="action-row">
+            <span>Location</span>
+            <strong>{{ work.location|default:"Not specified" }}</strong>
+          </div>
+        </div>
+
+        {% if can_apply %}
+          {% if is_saved %}
+            <a href="{% url 'saved' %}" class="save-btn-detail saved">Saved to Your List</a>
+          {% else %}
+            <a href="{% url 'save_internship' work.id %}" class="save-btn-detail">Save Internship</a>
+          {% endif %}
+        {% endif %}
+
+        {% if is_owner_client %}
+          <a href="{% url 'internship_applicants' work.id %}" class="apply-btn-detail" style="display: inline-block; text-decoration: none; text-align: center;">View Applicants</a>
+        {% elif has_applied %}
+          <p class="applied-message">Application status: {{ application.get_status_display }}</p>
+        {% elif not can_apply %}
+          <p class="muted-message">Only participant accounts can apply to internships.</p>
+        {% else %}
+          <form method="post" action="{% url 'apply_internship' work.id %}">
+            {% csrf_token %}
+            <button type="submit" class="apply-btn-detail">Apply Now</button>
+          </form>
+        {% endif %}
+      </aside>
+    </section>
+  </main>
+</div>
+
+<script>
+  const reviewToggle = document.getElementById('reviewToggle');
+  const reviewForm = document.getElementById('reviewForm');
+
+  if (reviewToggle && reviewForm) {
+    reviewToggle.addEventListener('click', () => {
+      reviewForm.classList.toggle('show');
+      reviewToggle.textContent = reviewForm.classList.contains('show') ? 'Cancel Review' : 'Write a Review';
+    });
+  }
+</script>
+</body>
+</html>

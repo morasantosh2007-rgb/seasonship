@@ -1,0 +1,216 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>SeasonShip - Home</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="{% static 'home.css' %}" />
+</head>
+<body class="ss-body">
+  <div class="ss-main-layout">
+    {% include "includes/navbar.html" %}
+    {% include "includes/messages.html" %}
+
+    <main class="ss-page">
+      <section class="ss-dashboard-top">
+        <section class="ss-hero-card">
+          <div class="ss-hero-copy">
+            <div class="ss-eyebrow">Career Dashboard</div>
+            <h1 class="ss-hero-title">
+              Welcome back, <span id="displayName">{{ user_name }}</span>!
+            </h1>
+            <p class="ss-hero-subtitle">
+              Track your progress, return to important actions, and explore the best opportunities from one cleaner home screen.
+            </p>
+            <div class="ss-hero-actions">
+              <a href="{% url 'internships' %}" class="ss-btn-primary">Browse Internships</a>
+              <a href="{% url 'portfolio' %}" class="ss-btn-secondary">View Portfolio</a>
+            </div>
+          </div>
+
+          <div class="ss-hero-side">
+            <div class="ss-hero-spotlight">
+              <div class="ss-hero-spotlight-label">Current Focus</div>
+              <div class="ss-hero-spotlight-value">
+                {% if request.user.role == 'client' %}
+                  Manage openings with confidence
+                {% else %}
+                  Build a stronger internship profile
+                {% endif %}
+              </div>
+              <div class="ss-hero-spotlight-text">
+                {% if request.user.role == 'client' %}
+                  Review applications, monitor posted roles, and keep your hiring flow active.
+                {% else %}
+                  Improve your portfolio, read reviews, and apply to more relevant internships.
+                {% endif %}
+              </div>
+            </div>
+            <div class="ss-hero-blob"></div>
+          </div>
+        </section>
+
+        <aside class="ss-glass-card ss-activity-card ss-activity-card-top">
+          <div class="ss-panel-head">
+            <div>
+              <h2 class="ss-section-heading">Recent Activity</h2>
+              <p class="ss-panel-subtitle">Latest updates from your account</p>
+            </div>
+          </div>
+          <ul class="ss-activity-list">
+            {% for activity in recent_activity %}
+              <li>
+                <div class="ss-activity-icon">
+                  {% if activity.activity_type == 'application' %}A{% elif activity.activity_type == 'review' %}R{% elif activity.activity_type == 'profile' %}P{% elif activity.activity_type == 'saved' %}S{% else %}I{% endif %}
+                </div>
+                <div class="ss-activity-main">
+                  {% if activity.link %}
+                    <a href="{{ activity.link }}">{{ activity.message }}</a>
+                  {% else %}
+                    {{ activity.message }}
+                  {% endif %}
+                  <div class="ss-activity-time">{{ activity.created_at|timesince }} ago</div>
+                </div>
+              </li>
+            {% empty %}
+              <li class="ss-activity-empty">No recent activity yet.</li>
+            {% endfor %}
+          </ul>
+        </aside>
+      </section>
+
+      <section class="ss-stats-and-quick">
+        <div class="ss-stats-block">
+          <div class="ss-panel-head">
+            <div>
+              <h2 class="ss-section-heading">Your Snapshot</h2>
+              <p class="ss-panel-subtitle">Everything important at a glance</p>
+            </div>
+          </div>
+          <section class="ss-stats-row">
+            <div class="ss-glass-card ss-stat-card">
+              <div class="ss-stat-icon ss-stat-icon-blue">AP</div>
+              <div>
+                <div class="ss-stat-value">{{ applications_count }}</div>
+                <div class="ss-stat-label">{{ stats_labels.applications }}</div>
+              </div>
+            </div>
+
+            <div class="ss-glass-card ss-stat-card">
+              <div class="ss-stat-icon ss-stat-icon-pink">SV</div>
+              <div>
+                <div class="ss-stat-value">{{ saved_count }}</div>
+                <div class="ss-stat-label">{{ stats_labels.saved }}</div>
+              </div>
+            </div>
+
+            <div class="ss-glass-card ss-stat-card">
+              <div class="ss-stat-icon ss-stat-icon-purple">PF</div>
+              <div>
+                <div class="ss-stat-value">{{ portfolio_count }}</div>
+                <div class="ss-stat-label">{{ stats_labels.portfolio }}</div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="ss-quick-block">
+          <div class="ss-panel-head">
+            <div>
+              <h2 class="ss-section-heading">Quick Access</h2>
+              <p class="ss-panel-subtitle">Use the same tools faster from the home page</p>
+            </div>
+          </div>
+          <div class="ss-quick-grid">
+            <a href="{% url 'internships' %}" class="ss-glass-card ss-quick-card">
+              <div class="ss-quick-icon ss-quick-icon-blue">IN</div>
+              <div class="ss-quick-title">Find Internships</div>
+              <div class="ss-quick-text">Browse opportunities from top companies</div>
+            </a>
+            <a href="{% url 'reviews' %}" class="ss-glass-card ss-quick-card">
+              <div class="ss-quick-icon ss-quick-icon-orange">RV</div>
+              <div class="ss-quick-title">Read Reviews</div>
+              <div class="ss-quick-text">Learn from past intern experiences</div>
+            </a>
+            <a href="{% if request.user.role == 'client' %}{% url 'internships' %}?show_post=1{% else %}{% url 'signup' %}?account_type=client{% endif %}" class="ss-glass-card ss-quick-card">
+              <div class="ss-quick-icon ss-quick-icon-purple">PO</div>
+              <div class="ss-quick-title">{% if request.user.role == 'client' %}Post Internships{% else %}Become a Client{% endif %}</div>
+              <div class="ss-quick-text">{% if request.user.role == 'client' %}Publish internships with your public name and logo{% else %}Create a client account to post as a company, startup, lab, or individual{% endif %}</div>
+            </a>
+            <a href="{% url 'portfolio' %}" class="ss-glass-card ss-quick-card">
+              <div class="ss-quick-icon ss-quick-icon-green">PT</div>
+              <div class="ss-quick-title">Your Portfolio</div>
+              <div class="ss-quick-text">Showcase your work and projects</div>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {% if request.user.role != 'client' %}
+      <section class="ss-featured-section">
+        <div class="ss-featured-header ss-panel-head">
+          <div>
+            <h2 class="ss-section-heading">Featured Opportunities</h2>
+            <p class="ss-panel-subtitle">Fresh roles worth checking out right now</p>
+          </div>
+          <a href="{% url 'internships' %}" class="ss-btn-ghost">View all</a>
+        </div>
+        <div class="ss-featured-grid">
+          {% for internship in featured_internships %}
+            <div class="ss-glass-card ss-job-card" onclick='window.location.href="/internships/apply/{{ internship.id }}/"' style="cursor: pointer;">
+              <div class="ss-job-header">
+                <div class="ss-job-main">
+                  <div class="ss-job-logo">
+                    {% if internship.display_logo_url %}
+                      <img src="{{ internship.display_logo_url }}" alt="{{ internship.display_company_name }} logo" class="ss-job-logo-image">
+                    {% else %}
+                      <span>{{ internship.display_company_name|first|upper }}</span>
+                    {% endif %}
+                  </div>
+                  <div>
+                    <div class="ss-job-title">{{ internship.title }}</div>
+                    <div class="ss-job-company">{{ internship.display_company_name }}</div>
+                  </div>
+                </div>
+              </div>
+              <div class="ss-job-season">{% if internship.start_date %}Starts {{ internship.start_date|date:"M d" }}{% else %}{{ internship.season|default:"Open opportunity" }}{% endif %}</div>
+              <div class="ss-job-location">
+                {{ internship.location|default:"Location flexible" }}
+                {% if internship.duration %} • {{ internship.duration }}{% endif %}
+                {% if internship.stipend %} • Rs {{ internship.stipend }}{% endif %}
+              </div>
+              <div class="ss-job-location">Posted {{ internship.created_at|timesince }} ago</div>
+              {% if request.user.role == 'client' and internship.client.user_id == request.user.id %}
+                <a href="{% url 'internship_applicants' internship.id %}" class="ss-btn-ghost" onclick="event.stopPropagation()">Applicants</a>
+              {% else %}
+                <a href="{% url 'apply_internship' internship.id %}" class="ss-btn-ghost" onclick="event.stopPropagation()">View</a>
+              {% endif %}
+            </div>
+          {% empty %}
+            <div class="ss-glass-card ss-job-card ss-job-empty">
+              <div>No featured opportunities yet.</div>
+            </div>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+
+      <footer class="ss-footer">
+        <span>&copy; 2025 SeasonShip. All rights reserved.</span>
+        <div class="ss-footer-links">
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Service</a>
+          <a href="#">Contact</a>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    const userName = "{{ user_name|default:'User' }}";
+    const firstName = userName.split(" ")[0] || userName;
+    document.getElementById("displayName").textContent = firstName;
+  </script>
+</body>
+</html>

@@ -1,0 +1,560 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SeasonShip - Participant Profile</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{% static 'home.css' %}">
+  <style>
+    .participant-main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 16px 48px;
+    }
+    .participant-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      color: #64748b;
+      font-size: 0.98rem;
+    }
+    .participant-breadcrumb a {
+      color: #64748b;
+      text-decoration: none;
+    }
+    .participant-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 24px;
+      align-items: start;
+    }
+    .hero-card,
+    .content-card,
+    .sidebar-card,
+    .stats-strip {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 24px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+    }
+    .hero-card {
+      background:
+        radial-gradient(circle at top right, rgba(56, 189, 248, 0.16), transparent 28%),
+        linear-gradient(135deg, #e0f2fe 0%, #f8fbff 48%, #ffffff 100%);
+      padding: 28px;
+      margin-bottom: 22px;
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: flex-start;
+      margin-bottom: 22px;
+    }
+    .identity-wrap {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+    }
+    .avatar-badge {
+      width: 76px;
+      height: 76px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+      font-weight: 800;
+      box-shadow: 0 14px 28px rgba(37, 99, 235, 0.25);
+      flex-shrink: 0;
+    }
+    .participant-name {
+      margin: 0 0 10px;
+      font-size: clamp(2rem, 2.8vw, 2.75rem);
+      line-height: 1.05;
+      color: #0f172a;
+    }
+    .participant-subtitle {
+      margin: 0 0 14px;
+      color: #334155;
+      font-size: 1.02rem;
+      line-height: 1.6;
+      max-width: 760px;
+    }
+    .hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #0f172a;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+    .hero-aside {
+      min-width: 220px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 20px;
+      padding: 16px 18px;
+    }
+    .aside-label {
+      margin: 0 0 6px;
+      color: #64748b;
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+    .aside-value {
+      margin: 0 0 14px;
+      color: #0f172a;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0;
+      overflow: hidden;
+    }
+    .stat-cell {
+      padding: 22px 20px;
+      border-right: 1px solid #e2e8f0;
+    }
+    .stat-cell:last-child {
+      border-right: none;
+    }
+    .stat-label {
+      margin: 0 0 8px;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .stat-value {
+      margin: 0;
+      color: #0f172a;
+      font-size: 1.8rem;
+      font-weight: 800;
+    }
+    .stat-note {
+      margin-top: 6px;
+      color: #64748b;
+      font-size: 0.92rem;
+    }
+    .content-stack {
+      display: grid;
+      gap: 20px;
+    }
+    .content-card {
+      padding: 24px;
+    }
+    .section-title {
+      margin: 0 0 14px;
+      color: #0f172a;
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+    .section-text {
+      margin: 0;
+      color: #475569;
+      line-height: 1.75;
+      font-size: 1rem;
+    }
+    .timeline-list,
+    .review-list,
+    .portfolio-list {
+      display: grid;
+      gap: 14px;
+    }
+    .timeline-item,
+    .review-item,
+    .portfolio-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 18px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+    }
+    .item-heading {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+    .item-title {
+      margin: 0;
+      color: #0f172a;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+    .item-kicker {
+      margin: 4px 0 0;
+      color: #64748b;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+    .item-date,
+    .item-status {
+      flex-shrink: 0;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .item-date {
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+    .item-status.pending {
+      background: #fff7ed;
+      color: #c2410c;
+    }
+    .item-status.accepted {
+      background: #ecfdf5;
+      color: #047857;
+    }
+    .item-status.rejected {
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+    .item-text {
+      margin: 0;
+      color: #475569;
+      line-height: 1.7;
+    }
+    .skill-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .skill-pill {
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: #334155;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+    .sidebar-card {
+      padding: 22px;
+      position: sticky;
+      top: 20px;
+    }
+    .sidebar-title {
+      margin: 0 0 14px;
+      color: #0f172a;
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+    .sidebar-list {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .sidebar-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e2e8f0;
+      color: #475569;
+    }
+    .sidebar-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .sidebar-row strong {
+      color: #0f172a;
+      text-align: right;
+    }
+    .sidebar-note {
+      margin: 0;
+      padding: 16px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #eff6ff, #f8fafc);
+      border: 1px solid #dbeafe;
+      color: #475569;
+      line-height: 1.65;
+    }
+    .empty-state {
+      margin: 0;
+      color: #64748b;
+      line-height: 1.7;
+    }
+    @media (max-width: 1024px) {
+      .participant-shell {
+        grid-template-columns: 1fr;
+      }
+      .sidebar-card {
+        position: static;
+      }
+      .stats-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .stat-cell:nth-child(2) {
+        border-right: none;
+      }
+      .stat-cell:nth-child(-n+2) {
+        border-bottom: 1px solid #e2e8f0;
+      }
+    }
+    @media (max-width: 760px) {
+      .hero-top,
+      .item-heading {
+        flex-direction: column;
+      }
+      .identity-wrap {
+        align-items: flex-start;
+      }
+      .stats-strip {
+        grid-template-columns: 1fr;
+      }
+      .stat-cell {
+        border-right: none;
+        border-bottom: 1px solid #e2e8f0;
+      }
+      .stat-cell:last-child {
+        border-bottom: none;
+      }
+    }
+  </style>
+</head>
+<body class="ss-body">
+<div class="ss-main-layout">
+  {% include "includes/navbar.html" %}
+  {% include "includes/messages.html" %}
+
+  <main class="participant-main">
+    <div class="participant-breadcrumb">
+      <a href="{% url 'home' %}">Home</a>
+      <span>&rsaquo;</span>
+      <span>Participant Profile</span>
+    </div>
+
+    <section class="hero-card">
+      <div class="hero-top">
+        <div class="identity-wrap">
+          <div class="avatar-badge">{{ participant.get_full_name|default:participant.username|slice:":1"|upper }}</div>
+          <div>
+            <h1 class="participant-name">{{ participant.get_full_name|default:participant.username }}</h1>
+            <p class="participant-subtitle">
+              Explore this participant's application journey, work samples, and review activity in one place.
+              This page is designed like a detailed opportunity profile so clients can quickly understand the candidate.
+            </p>
+            <div class="hero-tags">
+              <span class="hero-tag">{{ participant.get_role_display }}</span>
+              <span class="hero-tag">{{ participant.email|default:"No email available" }}</span>
+              <span class="hero-tag">Joined {{ participant.date_joined|date:"M Y" }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-aside">
+          <p class="aside-label">Profile Status</p>
+          <p class="aside-value">Open for opportunities</p>
+          <p class="aside-label">Recent Activity</p>
+          <p class="aside-value">
+            {% if recent_applications %}
+              Applied {{ recent_applications.0.applied_at|timesince }} ago
+            {% else %}
+              No applications yet
+            {% endif %}
+          </p>
+        </div>
+      </div>
+
+      <div class="stats-strip">
+        <div class="stat-cell">
+          <p class="stat-label">Applications</p>
+          <p class="stat-value">{{ applications_count }}</p>
+          <div class="stat-note">{{ pending_count }} pending right now</div>
+        </div>
+        <div class="stat-cell">
+          <p class="stat-label">Portfolio Items</p>
+          <p class="stat-value">{{ portfolio_count }}</p>
+          <div class="stat-note">Project evidence and completed work</div>
+        </div>
+        <div class="stat-cell">
+          <p class="stat-label">Reviews Written</p>
+          <p class="stat-value">{{ reviews_written|length }}</p>
+          <div class="stat-note">Feedback shared on internships</div>
+        </div>
+        <div class="stat-cell">
+          <p class="stat-label">Accepted</p>
+          <p class="stat-value">{{ accepted_count }}</p>
+          <div class="stat-note">{{ rejected_count }} rejected applications</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="participant-shell">
+      <div class="content-stack">
+        <section class="content-card">
+          <h2 class="section-title">About This Participant</h2>
+          <p class="section-text">
+            This profile brings together the participant's visible activity across SeasonShip, including internships they have applied to,
+            projects they have added to their portfolio, and reviews they have written after internship experiences.
+          </p>
+          <div class="skill-pills">
+            <span class="skill-pill">{{ applications_count }} application{{ applications_count|pluralize }}</span>
+            <span class="skill-pill">{{ portfolio_count }} portfolio item{{ portfolio_count|pluralize }}</span>
+            <span class="skill-pill">{{ reviews_written|length }} review{{ reviews_written|length|pluralize }}</span>
+            <span class="skill-pill">Member since {{ participant.date_joined|date:"Y" }}</span>
+          </div>
+        </section>
+
+        {% if participant_profile and participant_profile.skills_list %}
+        <section class="content-card">
+          <h2 class="section-title">Skills</h2>
+          <div class="skill-pills">
+            {% for skill in participant_profile.skills_list %}
+              <span class="skill-pill">{{ skill }}</span>
+            {% endfor %}
+          </div>
+        </section>
+        {% endif %}
+
+        <section class="content-card">
+          <h2 class="section-title">Recent Applications</h2>
+          {% if recent_applications %}
+            <div class="timeline-list">
+              {% for application in recent_applications %}
+                <article class="timeline-item">
+                  <div class="item-heading">
+                    <div>
+                      <h3 class="item-title">{{ application.work.title }}</h3>
+                      <p class="item-kicker">{{ application.work.display_company_name }}</p>
+                    </div>
+                    <span class="item-status {{ application.status }}">{{ application.get_status_display }}</span>
+                  </div>
+                  <p class="item-text">
+                    {% if application.work.location %}Location: {{ application.work.location }}.{% endif %}
+                    {% if application.work.skills %} Skills: {{ application.work.skills }}.{% endif %}
+                    Applied on {{ application.applied_at|date:"M d, Y" }}.
+                  </p>
+                </article>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="empty-state">No internship applications yet.</p>
+          {% endif %}
+        </section>
+
+        <section class="content-card">
+          <h2 class="section-title">Portfolio Highlights</h2>
+          {% if portfolio_items %}
+            <div class="portfolio-list">
+              {% for item in portfolio_items %}
+                <article class="portfolio-item">
+                  <div class="item-heading">
+                    <div>
+                      <h3 class="item-title">{{ item.title }}</h3>
+                      <p class="item-kicker">
+                        {% if item.work %}
+                          Related to {{ item.work.title }}
+                        {% else %}
+                          Independent project
+                        {% endif %}
+                      </p>
+                    </div>
+                    <span class="item-date">
+                      {% if item.completion_date %}
+                        {{ item.completion_date|date:"M Y" }}
+                      {% else %}
+                        Ongoing
+                      {% endif %}
+                    </span>
+                  </div>
+                  <p class="item-text">{{ item.description|default:"No description added yet." }}</p>
+                  <div class="skill-pills">
+                    <span class="skill-pill">Self rating: {{ item.self_rating }}/5</span>
+                  </div>
+                </article>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="empty-state">No portfolio items have been added yet.</p>
+          {% endif %}
+        </section>
+
+        <section class="content-card">
+          <h2 class="section-title">Reviews Written</h2>
+          {% if reviews_written %}
+            <div class="review-list">
+              {% for review in reviews_written %}
+                <article class="review-item">
+                  <div class="item-heading">
+                    <div>
+                      <h3 class="item-title">{{ review.work.title }}</h3>
+                      <p class="item-kicker">{{ review.work.display_company_name }}</p>
+                    </div>
+                    <span class="item-date">{{ review.created_at|date:"M d, Y" }}</span>
+                  </div>
+                  <div class="skill-pills" style="margin-top: 0; margin-bottom: 12px;">
+                    <span class="skill-pill">Rating: {{ review.rating }}/5</span>
+                  </div>
+                  <p class="item-text">{{ review.comment|default:"No comment provided." }}</p>
+                </article>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="empty-state">No reviews have been written yet.</p>
+          {% endif %}
+        </section>
+      </div>
+
+      <aside class="sidebar-card">
+        <h2 class="sidebar-title">Profile Summary</h2>
+        <div class="sidebar-list">
+          <div class="sidebar-row">
+            <span>Full Name</span>
+            <strong>{{ participant.get_full_name|default:participant.username }}</strong>
+          </div>
+          <div class="sidebar-row">
+            <span>Email</span>
+            <strong>{{ participant.email|default:"Not shared" }}</strong>
+          </div>
+          <div class="sidebar-row">
+            <span>Role</span>
+            <strong>{{ participant.get_role_display }}</strong>
+          </div>
+          <div class="sidebar-row">
+            <span>Accepted</span>
+            <strong>{{ accepted_count }}</strong>
+          </div>
+          <div class="sidebar-row">
+            <span>Pending</span>
+            <strong>{{ pending_count }}</strong>
+          </div>
+          <div class="sidebar-row">
+            <span>Rejected</span>
+            <strong>{{ rejected_count }}</strong>
+          </div>
+        </div>
+
+        <p class="sidebar-note">
+          This side panel works like a quick decision box. It gives clients a fast summary first, while the main area shows
+          the deeper details below, similar to a modern internship detail page.
+        </p>
+      </aside>
+    </section>
+  </main>
+</div>
+</body>
+</html>

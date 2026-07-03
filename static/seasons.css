@@ -1,0 +1,261 @@
+.seasons-main {
+  max-width: 1120px;
+  margin: 0 auto 40px;
+  padding: 24px 16px 40px;
+}
+
+/* Hero block with gradient like other pages */
+.seasons-hero {
+  background: linear-gradient(135deg, #e0f2ff 0%, #f4f9ff 40%, #ffffff 100%);
+  border-radius: 24px;
+  padding: 24px 24px 24px;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.12);
+}
+
+.seasons-title {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.seasons-subtitle {
+  margin: 6px 0 20px;
+  font-size: 0.98rem;
+  color: #64748b;
+}
+
+/* Timeline card */
+.timeline-card {
+  background: #ffffff;
+  border-radius: 24px;
+  padding: 20px 20px 18px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.10);
+}
+
+.timeline-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.timeline-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.timeline-icon {
+  font-size: 1.3rem;
+}
+
+.timeline-title {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+/* Timeline body */
+.timeline-row {
+  display: flex;
+  position: relative;
+  margin-top: 10px;
+}
+
+.timeline-line {
+  width: 2px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  margin: 12px 22px 0 11px;
+}
+
+.timeline-items {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Each entry */
+.timeline-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.timeline-link {
+  color: inherit;
+  text-decoration: none;
+  padding: 10px 12px;
+  margin-left: -12px;
+  border-radius: 18px;
+  transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.timeline-link:hover {
+  background: #f8fbff;
+  box-shadow: 0 10px 24px rgba(14, 165, 233, 0.10);
+  transform: translateY(-1px);
+}
+
+.timeline-link:focus-visible {
+  outline: 3px solid rgba(14, 165, 233, 0.28);
+  outline-offset: 2px;
+}
+
+.timeline-dot {
+  position: relative;
+  left: -33px;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #0ea5e9;
+  box-shadow: 0 0 0 4px #e0f2fe;
+}
+
+.timeline-content {
+  flex: 1;
+}
+
+.timeline-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.timeline-season {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.timeline-range {
+  margin-top: 3px;
+  font-size: 0.88rem;
+  color: #6b7280;
+}
+
+/* Status pills */
+.status-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.status-active {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.status-upcoming {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+/* Right metrics */
+.timeline-metrics {
+  text-align: right;
+  min-width: 80px;
+}
+
+.metric-value {
+  display: block;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #0ea5e9;
+}
+
+.metric-label {
+  font-size: 0.78rem;
+  color: #6b7280;
+}
+
+.timeline-empty {
+  padding: 12px 0;
+  color: #64748b;
+  font-size: 0.95rem;
+}
+
+.companies-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.company-card {
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.10);
+}
+
+.company-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.company-name {
+  margin: 0;
+  font-size: 1.05rem;
+  color: #0f172a;
+}
+
+.company-location {
+  color: #64748b;
+  font-size: 0.88rem;
+}
+
+.company-description {
+  margin: 12px 0;
+  color: #475569;
+  line-height: 1.55;
+}
+
+.company-website {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: #0369a1;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.company-website:hover {
+  text-decoration: underline;
+}
+
+.company-stats {
+  color: #0ea5e9;
+  font-weight: 700;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .timeline-card {
+    padding: 16px 16px 14px;
+  }
+
+  .timeline-row {
+    flex-direction: row;
+  }
+
+  .timeline-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .timeline-link {
+    margin-left: 0;
+  }
+
+  .timeline-metrics {
+    text-align: left;
+    margin-left: 24px;
+  }
+}

@@ -1,0 +1,231 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SeasonShip - Applicants</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{% static 'home.css' %}">
+  <style>
+    .applicants-main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+    }
+    .applicants-hero {
+      background: linear-gradient(135deg, #e0f2ff 0%, #f4f9ff 40%, #ffffff 100%);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.12);
+      margin-bottom: 24px;
+    }
+    .applicants-title {
+      margin: 0 0 8px;
+      color: #0f172a;
+      font-size: 2rem;
+    }
+    .applicants-subtitle {
+      margin: 0;
+      color: #64748b;
+    }
+    .applicants-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+    }
+    .applicant-card {
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.10);
+    }
+    .applicant-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .applicant-name {
+      margin: 0;
+      color: #0f172a;
+      font-size: 1.2rem;
+    }
+    .applicant-email {
+      margin: 4px 0 0;
+      color: #64748b;
+    }
+    .status-badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .status-pending {
+      background: #fef3c7;
+      color: #b45309;
+    }
+    .status-accepted {
+      background: #dcfce7;
+      color: #15803d;
+    }
+    .status-rejected {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+    .applicant-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat-box {
+      background: #f8fafc;
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .stat-label {
+      display: block;
+      color: #64748b;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .stat-value {
+      color: #0f172a;
+      font-weight: 700;
+    }
+    .applicant-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .action-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .action-accept {
+      background: #16a34a;
+      color: #ffffff;
+    }
+    .action-reject {
+      background: #dc2626;
+      color: #ffffff;
+    }
+    .action-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: #e0f2fe;
+      color: #075985;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .action-btn[disabled] {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .applicant-summary {
+      color: #475569;
+      line-height: 1.55;
+      margin: 0;
+    }
+    .decision-note {
+      margin: 0;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: #ecfdf5;
+      color: #047857;
+      font-weight: 700;
+    }
+    .decision-note.rejected {
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+  </style>
+</head>
+<body class="ss-body">
+<div class="ss-main-layout">
+  {% include "includes/navbar.html" %}
+  {% include "includes/messages.html" %}
+
+  <main class="applicants-main">
+    <section class="applicants-hero">
+      <h1 class="applicants-title">Applicants for {{ work.title }}</h1>
+      <p class="applicants-subtitle">Only the client who posted this internship can view and manage these applications.</p>
+    </section>
+
+    <section class="applicants-grid">
+      {% for application in applications %}
+        <article class="applicant-card">
+          <div class="applicant-header">
+            <div>
+              <h2 class="applicant-name">{{ application.user.get_full_name|default:application.user.username }}</h2>
+              <p class="applicant-email">{{ application.user.email }}</p>
+            </div>
+            <span class="status-badge status-{{ application.status }}">{{ application.get_status_display }}</span>
+          </div>
+
+          <div class="applicant-stats">
+            <div class="stat-box">
+              <span class="stat-label">Applied On</span>
+              <span class="stat-value">{{ application.applied_at|date:"M d, Y" }}</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Portfolio Items</span>
+              <span class="stat-value">{{ application.user.portfolio_items.count }}</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Applications</span>
+              <span class="stat-value">{{ application.user.applications.count }}</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Reviews Written</span>
+              <span class="stat-value">{{ application.user.reviews.count }}</span>
+            </div>
+          </div>
+
+          <p class="applicant-summary">
+            Participant profile for {{ application.user.get_full_name|default:application.user.username }}. Open the profile to review portfolio items and previous activity before making a decision.
+          </p>
+
+          <div class="applicant-actions">
+            <a href="{% url 'participant_profile' application.user.id %}" class="action-link">View Profile</a>
+            {% if application.status == 'accepted' %}
+              <p class="decision-note">Accepted applications are locked. Accept and reject are both disabled now.</p>
+              <button type="button" class="action-btn action-accept" disabled>Accept</button>
+              <button type="button" class="action-btn action-reject" disabled>Reject</button>
+            {% elif application.status == 'rejected' %}
+              <p class="decision-note rejected">Rejected applications are locked. This application now shows as rejected only.</p>
+              <button type="button" class="action-btn action-accept" disabled>Accept</button>
+              <button type="button" class="action-btn action-reject" disabled>Rejected</button>
+            {% else %}
+              <form method="post" action="{% url 'update_application_status' application.id 'accepted' %}">
+                {% csrf_token %}
+                <button type="submit" class="action-btn action-accept">Accept</button>
+              </form>
+              <form method="post" action="{% url 'update_application_status' application.id 'rejected' %}">
+                {% csrf_token %}
+                <button type="submit" class="action-btn action-reject">Reject</button>
+              </form>
+            {% endif %}
+          </div>
+        </article>
+      {% empty %}
+        <article class="applicant-card">
+          <h2 class="applicant-name">No applicants yet</h2>
+          <p class="applicant-summary">When participants apply to this internship, they will appear here.</p>
+        </article>
+      {% endfor %}
+    </section>
+  </main>
+</div>
+</body>
+</html>

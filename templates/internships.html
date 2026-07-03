@@ -1,0 +1,327 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SeasonShip - Internships</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <link rel="stylesheet" href="{% static 'home.css' %}">
+  <link rel="stylesheet" href="{% static 'internships.css' %}">
+</head>
+<body class="ss-body">
+<div class="ss-main-layout">
+  {% include "includes/navbar.html" %}
+  {% include "includes/messages.html" %}
+
+  <main class="internships-main">
+    <!-- Hero / header section -->
+    <section class="internship-hero">
+      <h1 class="internship-title">Internship Opportunities</h1>
+      <p class="internship-subtitle">
+        Discover internships from top companies.
+      </p>
+
+      <div class="internship-toolbar">
+        <form method="get" class="internship-search-form" id="internshipFiltersForm">
+          <div class="toolbar-search-row">
+            <div class="internship-search">
+              <span class="search-icon">🔍</span>
+              <input
+                type="text"
+                name="q"
+                placeholder="Search internships, companies, skills..."
+                class="search-input"
+                value="{{ q }}"
+              />
+            </div>
+          </div>
+          <div class="toolbar-top-row">
+            <div class="toolbar-actions toolbar-view-actions">
+              <div class="view-toggle">
+                <a href="?{{ grid_query }}" class="view-btn {% if view_mode == 'grid' %}view-btn-active{% endif %}">Grid</a>
+                <a href="?{{ list_query }}" class="view-btn {% if view_mode == 'list' %}view-btn-active{% endif %}">List</a>
+              </div>
+            </div>
+            <div class="toolbar-actions">
+              {% if can_post_internships %}
+              <button type="button" class="toolbar-btn toolbar-post-btn" id="postBtn">Post Internship</button>
+              {% endif %}
+            </div>
+          </div>
+          <div class="toolbar-bottom-row">
+            <div class="filter-controls">
+              <select name="sort" class="filter-select">
+                <option value="date" {% if sort == 'date' %}selected{% endif %}>Newest First</option>
+                <option value="stipend" {% if sort == 'stipend' %}selected{% endif %}>Highest Stipend</option>
+              </select>
+              <select name="category" class="filter-select">
+                <option value="">All Categories</option>
+                {% for option in category_options %}
+                  <option value="{{ option }}" {% if category == option %}selected{% endif %}>{{ option }}</option>
+                {% endfor %}
+              </select>
+              <select name="location" class="filter-select">
+                <option value="">All Locations</option>
+                {% for option in location_options %}
+                  <option value="{{ option }}" {% if location_filter == option %}selected{% endif %}>{{ option }}</option>
+                {% endfor %}
+              </select>
+              <select name="duration" class="filter-select">
+                <option value="">All Durations</option>
+                {% for option in duration_options %}
+                  <option value="{{ option }}" {% if duration_filter == option %}selected{% endif %}>{{ option }}</option>
+                {% endfor %}
+              </select>
+              <input type="number" name="stipend_min" class="filter-select filter-input" placeholder="Min stipend" value="{{ stipend_min }}">
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <p class="results-label">
+        Showing {{ internships|length }} results
+      </p>
+      {% if category or location_filter or duration_filter or stipend_min %}
+      <p class="results-label">
+        Active filters:
+        {% if category %}<strong>{{ category }}</strong>{% endif %}
+        {% if location_filter %}<strong>{{ location_filter }}</strong>{% endif %}
+        {% if duration_filter %}<strong>{{ duration_filter }}</strong>{% endif %}
+        {% if stipend_min %}<strong>Min Rs {{ stipend_min }}</strong>{% endif %}
+      </p>
+      {% endif %}
+      {% if not can_post_internships %}
+      <p class="results-label">
+        Want to post internships? Create a client account from signup to add your public name and logo.
+      </p>
+      {% endif %}
+    </section>
+
+    <!-- Post Internship Form (hidden by default, toggle with JS) -->
+    {% if can_post_internships %}
+    <section class="post-form-section" id="postFormSection" {% if not show_post %}hidden{% endif %}>
+      <div class="ss-glass-card">
+        <h2>Post a New Internship</h2>
+        <p class="post-form-meta">
+          Posting as <strong>{{ request.user.client_profile.name }}</strong>
+          {% if request.user.client_profile.client_type %}({{ request.user.client_profile.get_client_type_display }}){% endif %}
+        </p>
+        <form method="post" id="postForm">
+          {% csrf_token %}
+          <div class="form-row">
+            <label>Title:</label>
+            <input type="text" name="title" required>
+          </div>
+          <div class="form-row">
+            <label>Start Date:</label>
+            <input type="date" name="start_date" required>
+          </div>
+          <div class="form-row">
+            <label>Apply By:</label>
+            <input type="date" name="deadline" required>
+          </div>
+          <div class="form-row">
+            <label>Duration:</label>
+            <input type="text" name="duration" placeholder="e.g., 3 months" required>
+          </div>
+          <div class="form-row">
+            <label>Number of Openings:</label>
+            <input type="number" name="openings" min="1" required>
+          </div>
+          <div class="form-row">
+            <label>About This Internship:</label>
+            <textarea name="description" placeholder="Describe the role, responsibilities, and what interns will work on." required></textarea>
+          </div>
+          <div class="form-row">
+            <label>Who Can Apply:</label>
+            <textarea name="requirements" placeholder="Mention eligibility, preferred skills, and who this internship is for." required></textarea>
+          </div>
+          <div class="form-row">
+            <label>Location:</label>
+            <input type="text" name="location">
+          </div>
+          <div class="form-row">
+            <label>Stipend:</label>
+            <input type="number" name="stipend">
+          </div>
+          <div class="form-row">
+            <label>Skills:</label>
+            <input type="text" name="skills" placeholder="e.g., Python, React">
+          </div>
+          <button type="submit" class="btn-gradient">Post Internship</button>
+          <button type="button" id="cancelPost">Cancel</button>
+        </form>
+      </div>
+    </section>
+    {% endif %}
+
+    <!-- Cards -->
+    <section class="internship-cards{% if view_mode == 'list' %} list-view{% endif %}">
+      {% if internships %}
+        {% for work in internships %}
+          <article class="internship-card" onclick='window.location.href="/internships/apply/{{ work.id }}/"' style="cursor: pointer;">
+            <div class="card-header">
+              <div class="card-logo">
+                {% if work.display_logo_url %}
+                <img src="{{ work.display_logo_url }}" alt="{{ work.display_company_name }} logo" class="card-logo-image">
+                {% else %}
+                <div class="card-logo-pill">
+                  {{ work.display_company_name|default:"?"|first|upper }}
+                </div>
+                {% endif %}
+              </div>
+              <div class="card-title-block">
+                <h2 class="card-title">{{ work.title }}</h2>
+                <p class="card-company">{{ work.display_company_name }}</p>
+              </div>
+              {% if can_post_internships %}
+                <span class="bookmark-btn bookmark-btn-disabled" onclick="event.stopPropagation()">Save</span>
+              {% elif work.id in saved_internship_ids %}
+                <a href="{% url 'saved' %}" class="bookmark-btn bookmark-btn-saved" onclick="event.stopPropagation()">Saved</a>
+              {% else %}
+                <a href="{% url 'save_internship' work.id %}" class="bookmark-btn" onclick="event.stopPropagation()">Save</a>
+              {% endif %}
+            </div>
+
+            <div class="card-status-lines">
+              {% if work.deadline %}
+                <p class="status-line">
+                  <span class="status-label">Apply by</span>
+                  <span class="status-value">{{ work.deadline|date:"M d, Y" }}</span>
+                </p>
+              {% endif %}
+              <p class="status-line">
+                <span class="status-label">Posted</span>
+                <span class="status-value">{{ work.created_at|timesince }} ago</span>
+              </p>
+            </div>
+
+            <div class="card-meta-grid">
+              {% if work.start_date %}
+                <div class="meta-item">
+                  <span class="meta-label">Starts</span>
+                  <span class="meta-value">{{ work.start_date|date:"M d, Y" }}</span>
+                </div>
+              {% endif %}
+              {% if work.duration %}
+                <div class="meta-item">
+                  <span class="meta-label">Duration</span>
+                  <span class="meta-value">{{ work.duration }}</span>
+                </div>
+              {% endif %}
+              {% if work.openings %}
+                <div class="meta-item">
+                  <span class="meta-label">Openings</span>
+                  <span class="meta-value">{{ work.openings }} opening{{ work.openings|pluralize }}</span>
+                </div>
+              {% endif %}
+            </div>
+
+            <div class="card-tags-row">
+              {% if work.location %}
+                <span class="tag tag-mode">{{ work.location }}</span>
+              {% endif %}
+              {% if work.season %}
+                <span class="tag tag-season">{{ work.season }}</span>
+              {% endif %}
+              {% if work.skills %}
+                <span class="tag tag-skills">{{ work.skills }}</span>
+              {% endif %}
+            </div>
+
+            {% if work.description %}
+              <p class="card-description">
+                {{ work.description|truncatechars:120 }}
+              </p>
+            {% endif %}
+
+            <div class="card-footer">
+              <div class="card-footer-info">
+                <div class="card-location">
+                  {% if work.client.client_type %}{{ work.client.get_client_type_display }}{% else %}Opportunity{% endif %} • {{ work.location|default:"Location not specified" }}
+                </div>
+                {% if work.stipend %}
+                  <div class="card-stipend">
+                    Stipend: Rs {{ work.stipend }}
+                  </div>
+                {% endif %}
+              </div>
+              <div class="card-footer-action">
+                {% if can_post_internships and work.client.user_id == request.user.id %}
+                  <a href="{% url 'internship_applicants' work.id %}" class="apply-btn" onclick="event.stopPropagation()">View Applicants</a>
+                {% elif can_post_internships %}
+                  <span class="apply-btn applied">Client View</span>
+                {% else %}
+                  <a href="{% if work.id not in applied_internship_ids %}{% url 'apply_internship' work.id %}{% endif %}" class="apply-btn{% if work.id in applied_internship_ids %} applied{% endif %}" onclick="event.stopPropagation()">
+                    {% if work.id in applied_internship_ids %}Applied{% else %}Apply Now{% endif %}
+                  </a>
+                {% endif %}
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state-card">
+          <h2>No internships yet</h2>
+          <p>
+            Once internships are posted, they will appear here.
+          </p>
+        </div>
+      {% endif %}
+    </section>
+  </main>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const filtersForm = document.getElementById('internshipFiltersForm');
+    const postBtn = document.getElementById('postBtn');
+    const postFormSection = document.getElementById('postFormSection');
+    const cancelPost = document.getElementById('cancelPost');
+    let filterTimer;
+
+    if (filtersForm) {
+      const liveSelects = filtersForm.querySelectorAll('select[name="sort"], select[name="category"], select[name="location"], select[name="duration"]');
+      const liveInputs = filtersForm.querySelectorAll('input[name="q"], input[name="stipend_min"]');
+
+      liveSelects.forEach(function(field) {
+        field.addEventListener('change', function() {
+          filtersForm.requestSubmit();
+        });
+      });
+
+      liveInputs.forEach(function(field) {
+        field.addEventListener('input', function() {
+          window.clearTimeout(filterTimer);
+          filterTimer = window.setTimeout(function() {
+            filtersForm.requestSubmit();
+          }, 450);
+        });
+
+        field.addEventListener('change', function() {
+          window.clearTimeout(filterTimer);
+          filtersForm.requestSubmit();
+        });
+      });
+    }
+
+    if (postBtn && postFormSection && cancelPost) {
+      if (!postFormSection.hidden) {
+        postBtn.style.display = 'none';
+      }
+
+      postBtn.addEventListener('click', function() {
+        postFormSection.hidden = false;
+        postBtn.style.display = 'none';
+      });
+
+      cancelPost.addEventListener('click', function() {
+        postFormSection.hidden = true;
+        postBtn.style.display = 'inline-block';
+      });
+    }
+  });
+</script>
+</body>
+</html>

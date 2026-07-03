@@ -1,0 +1,196 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SeasonShip - Reviews</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <link rel="stylesheet" href="{% static 'home.css' %}">
+  <link rel="stylesheet" href="{% static 'review.css' %}">
+</head>
+<body class="ss-body">
+<div class="ss-main-layout">
+  {% include "includes/navbar.html" %}
+  {% include "includes/messages.html" %}
+
+  <main class="reviews-main">
+    <!-- Header strip -->
+    <section class="reviews-hero">
+      <h1 class="reviews-title">Intern Reviews</h1>
+      <p class="reviews-subtitle">
+        Read honest reviews from fellow interns about their experiences.
+      </p>
+
+      <div class="reviews-stats-row">
+        <div class="reviews-stat-card">
+          <div>
+            <div class="reviews-stat-main">
+              {{ total_reviews }} <span class="reviews-stat-label">Total Reviews</span>
+            </div>
+          </div>
+        </div>
+        <div class="reviews-stat-card">
+          <div class="reviews-stat-main">
+            {{ categories_count }} <span class="reviews-stat-label">Categories</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="reviews-filters-row">
+        <form method="get" class="reviews-filter-form">
+          <input
+            type="text"
+            name="q"
+            value="{{ search_query }}"
+            placeholder="Search reviews, internships, companies..."
+            class="reviews-search-input"
+          >
+          <select name="category" class="reviews-filter-select">
+            <option value="">All Categories</option>
+            {% for category in categories %}
+              <option value="{{ category }}" {% if selected_category == category %}selected{% endif %}>
+                {{ category }}
+              </option>
+            {% endfor %}
+          </select>
+          <select name="sort" class="reviews-filter-select">
+            <option value="latest" {% if sort == 'latest' %}selected{% endif %}>Latest</option>
+            <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>Oldest</option>
+            <option value="rating_high" {% if sort == 'rating_high' %}selected{% endif %}>Highest Rating</option>
+            <option value="rating_low" {% if sort == 'rating_low' %}selected{% endif %}>Lowest Rating</option>
+          </select>
+          <button type="submit">Apply</button>
+          {% if search_query or selected_category or sort != 'latest' %}
+            <a href="{% url 'reviews' %}" class="reviews-clear-link">Clear</a>
+          {% endif %}
+        </form>
+      </div>
+      <div class="reviews-results-line">
+        Showing {{ total_reviews }} review{{ total_reviews|pluralize }}
+        {% if selected_category %}
+          in {{ selected_category }}
+        {% endif %}
+        {% if search_query %}
+          for "{{ search_query }}"
+        {% endif %}
+      </div>
+      {% if not review_interactions_enabled %}
+        <p class="reviews-upgrade-note">
+          Review likes, dislikes, and comments will appear after the latest database migration is applied.
+        </p>
+      {% endif %}
+    </section>
+
+    <!-- Reviews list -->
+    <section class="reviews-cards">
+      {% if reviews %}
+        {% for review in reviews %}
+          <article class="review-card">
+            <div class="review-header">
+              <div class="review-logo" style="width: 44px; height: 44px; min-width: 44px; overflow: hidden; border-radius: 16px; display: flex; align-items: center; justify-content: center; background: #ffffff; flex-shrink: 0;">
+                {% if review.work.display_logo_url %}
+                <img src="{{ review.work.display_logo_url }}" alt="{{ review.work.display_company_name }} logo" class="review-logo-image" style="width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; display: block; border-radius: 16px;">
+                {% else %}
+                <div class="review-logo-pill">
+                  {{ review.work.display_company_name|default:"?"|first|upper }}
+                </div>
+                {% endif %}
+              </div>
+              <div class="review-heading-text">
+                <h2 class="review-company">{{ review.work.display_company_name }}</h2>
+                <p class="review-role">{{ review.work.title }}</p>
+              </div>
+              <div class="review-rating-stars">
+                {% for i in "12345" %}
+                  {% if forloop.counter <= review.rating %}
+                    <span class="star filled">&#9733;</span>
+                  {% else %}
+                    <span class="star">&#9734;</span>
+                  {% endif %}
+                {% endfor %}
+              </div>
+            </div>
+
+            <h3 class="review-title">
+              {% if review.rating >= 4 %}
+                Best internship experience ever!
+              {% else %}
+                Internship review
+              {% endif %}
+            </h3>
+
+            {% if review.comment %}
+              <p class="review-body">
+                {{ review.comment }}
+              </p>
+            {% endif %}
+
+            <div class="review-footer">
+              <span class="review-meta">
+                Applied participant review by {{ review.reviewer.username }} | {{ review.created_at|date:"M d, Y" }} | {{ review.created_at|timesince }} ago
+              </span>
+              <a href="{% url 'review_detail' review.id %}" class="discussion-link">View discussion</a>
+            </div>
+
+            {% if review_interactions_enabled %}
+              <div class="review-actions">
+                <form method="post" action="{% url 'submit_review_reaction' review.id 'like' %}" class="reaction-form">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                  <button type="submit" class="reaction-btn{% if review.user_reaction == 'like' %} reaction-btn-active{% endif %}" {% if not review.can_react %}disabled{% endif %}>
+                    <span class="reaction-icon" aria-hidden="true">👍</span>
+                    <span class="reaction-label">Like</span>
+                    <span>{{ review.likes_count }}</span>
+                  </button>
+                </form>
+                <form method="post" action="{% url 'submit_review_reaction' review.id 'dislike' %}" class="reaction-form">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                  <button type="submit" class="reaction-btn reaction-btn-dislike{% if review.user_reaction == 'dislike' %} reaction-btn-active{% endif %}" {% if not review.can_react %}disabled{% endif %}>
+                    <span class="reaction-icon" aria-hidden="true">👎</span>
+                    <span class="reaction-label">Dislike</span>
+                    <span>{{ review.dislikes_count }}</span>
+                  </button>
+                </form>
+                <span class="comment-count">{{ review.comments_count }} comment{{ review.comments_count|pluralize }}</span>
+              </div>
+
+              {% if review.can_react %}
+                <p class="review-rule">Participants can like, dislike, and comment on reviews. The posting client can comment only.</p>
+              {% elif review.can_comment %}
+                <p class="review-rule">You can comment here, but only participants can use like or dislike.</p>
+              {% elif request.user.role == 'participant' %}
+                <p class="review-rule">Sign in as a participant to interact with reviews.</p>
+              {% endif %}
+
+              {% if review.preview_comments %}
+                <div class="review-comments">
+                  {% for item in review.preview_comments %}
+                    <div class="review-comment-item">
+                      <div class="review-comment-meta">{{ item.user.get_full_name|default:item.user.username }} | {{ item.created_at|date:"M d, Y H:i" }}</div>
+                      <p class="review-comment-body">{{ item.comment }}</p>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+
+              {% if review.remaining_comments > 0 %}
+                <a href="{% url 'review_detail' review.id %}" class="discussion-more-link">
+                  View {{ review.remaining_comments }} more comment{{ review.remaining_comments|pluralize }}
+                </a>
+              {% endif %}
+            {% endif %}
+          </article>
+        {% endfor %}
+      {% else %}
+        <div class="reviews-empty-card">
+          <h2>No reviews yet</h2>
+          <p>Once participants submit reviews, they will appear here.</p>
+        </div>
+      {% endif %}
+    </section>
+  </main>
+</div>
+</body>
+</html>

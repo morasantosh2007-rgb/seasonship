@@ -1,0 +1,175 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SeasonShip - My Applications</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{% static 'home.css' %}">
+  <style>
+    .applications-main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 28px 16px 48px;
+    }
+    .applications-hero,
+    .application-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 24px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+    }
+    .applications-hero {
+      padding: 24px;
+      margin-bottom: 22px;
+      background:
+        radial-gradient(circle at top right, rgba(14, 165, 233, 0.16), transparent 28%),
+        linear-gradient(135deg, #eef7ff 0%, #f8fbff 50%, #ffffff 100%);
+    }
+    .applications-title {
+      margin: 0 0 8px;
+      color: #0f172a;
+      font-size: 2rem;
+    }
+    .applications-subtitle {
+      margin: 0;
+      color: #64748b;
+      line-height: 1.7;
+    }
+    .applications-list {
+      display: grid;
+      gap: 16px;
+    }
+    .application-card {
+      padding: 20px;
+    }
+    .application-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+    .application-role {
+      margin: 0;
+      color: #0f172a;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+    .application-company {
+      margin: 6px 0 0;
+      color: #64748b;
+      font-weight: 600;
+    }
+    .application-status {
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .application-status.pending {
+      background: #fff7ed;
+      color: #c2410c;
+    }
+    .application-status.accepted {
+      background: #ecfdf5;
+      color: #047857;
+    }
+    .application-status.rejected {
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+    .application-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .application-pill {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: #334155;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .application-note {
+      color: #475569;
+      line-height: 1.7;
+      margin: 0;
+    }
+    .application-actions {
+      margin-top: 14px;
+    }
+    @media (max-width: 760px) {
+      .application-head {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body class="ss-body">
+<div class="ss-main-layout">
+  {% include "includes/navbar.html" %}
+  {% include "includes/messages.html" %}
+
+  <main class="applications-main">
+    <section class="applications-hero">
+      <h1 class="applications-title">{{ page_title }}</h1>
+      <p class="applications-subtitle">{{ page_subtitle }}</p>
+    </section>
+
+    <section class="applications-list">
+      {% for application in applications %}
+        <article class="application-card">
+          <div class="application-head">
+            <div>
+              <h2 class="application-role">{{ application.work.title }}</h2>
+              <p class="application-company">{{ application.work.display_company_name }}</p>
+            </div>
+            <span class="application-status {{ application.status }}">{{ application.get_status_display }}</span>
+          </div>
+
+          <div class="application-meta">
+            <span class="application-pill">Applied {{ application.applied_at|date:"M d, Y" }}</span>
+            <span class="application-pill">{{ application.applied_at|timesince }} ago</span>
+            {% if application.work.location %}<span class="application-pill">{{ application.work.location }}</span>{% endif %}
+            {% if application.work.duration %}<span class="application-pill">{{ application.work.duration }}</span>{% endif %}
+            {% if application.work.start_date %}<span class="application-pill">Starts {{ application.work.start_date|date:"M d, Y" }}</span>{% endif %}
+            {% if not is_participant %}<span class="application-pill">Applicant: {{ application.user.get_full_name|default:application.user.username }}</span>{% endif %}
+          </div>
+
+          <p class="application-note">
+            {% if is_participant %}
+              Keep track of your application progress here and jump back into the internship page whenever you need more details.
+            {% else %}
+              This application came in through one of your internships. Open the applicants view to review the profile and make decisions.
+            {% endif %}
+          </p>
+
+          <div class="application-actions">
+            {% if is_participant %}
+              <a href="{% url 'apply_internship' application.work.id %}" class="ss-btn-ghost">Open Internship</a>
+            {% else %}
+              <a href="{% url 'internship_applicants' application.work.id %}" class="ss-btn-ghost">Open Applicants</a>
+            {% endif %}
+          </div>
+        </article>
+      {% empty %}
+        <article class="application-card">
+          <h2 class="application-role">Nothing here yet</h2>
+          <p class="application-note">
+            {% if is_participant %}
+              Once you apply to internships, they will show up here.
+            {% else %}
+              Applications received for your internships will appear here.
+            {% endif %}
+          </p>
+        </article>
+      {% endfor %}
+    </section>
+  </main>
+</div>
+</body>
+</html>

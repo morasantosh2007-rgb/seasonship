@@ -1,0 +1,187 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>SeasonShip - Sign Up</title>
+  <link rel="stylesheet" href="{% static 'login.css' %}" />
+</head>
+<body class="hero-gradient">
+  <div class="login-root">
+    <div class="bg-blobs">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="blob blob-3"></div>
+    </div>
+
+    <div class="login-container signup-container">
+      <div class="logo-block">
+        <a href="/" class="logo-link">
+          <div class="logo-icon">
+            <img src="{% static 'seasonship-logo.svg' %}" alt="SeasonShip logo" class="signup-logo-mark" />
+          </div>
+          <span class="logo-text">SeasonShip</span>
+        </a>
+        <p class="logo-subtitle">Your gateway to amazing internships</p>
+      </div>
+
+      <div class="glass-card">
+        <h1 class="login-title">{% if locked_account_type == 'client' %}Create Client Account{% else %}Create Account{% endif %}</h1>
+
+        <form method="post" class="login-form">
+          {% csrf_token %}
+
+          <div class="field-group">
+            <label for="name" class="field-label">Full Name</label>
+            <div class="field-wrapper">
+              <span class="field-icon">U</span>
+              <input id="name" name="name" type="text" class="field-input" placeholder="Your full name" required />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="phone" class="field-label">Phone Number</label>
+            <div class="field-wrapper">
+              <span class="field-icon">P</span>
+              <input id="phone" name="phone" type="tel" class="field-input" placeholder="+1 (123) 456-7890" required />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="email" class="field-label">Email</label>
+            <div class="field-wrapper">
+              <span class="field-icon">@</span>
+              <input id="email" name="email" type="email" class="field-input" placeholder="you@example.com" required />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="password" class="field-label">Password</label>
+            <div class="field-wrapper">
+              <span class="field-icon">*</span>
+              <input id="password" name="password" type="password" class="field-input" placeholder="Create a password" required />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="confirm_password" class="field-label">Confirm Password</label>
+            <div class="field-wrapper">
+              <span class="field-icon">*</span>
+              <input id="confirm_password" name="confirm_password" type="password" class="field-input" placeholder="Repeat your password" required />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="account_type" class="field-label">Account Type</label>
+            <div class="field-wrapper field-wrapper-select">
+              {% if locked_account_type == 'client' %}
+                <input type="hidden" name="account_type" value="client" />
+                <input type="text" class="field-input" value="Client" readonly />
+              {% else %}
+                <select id="account_type" name="account_type" class="field-input field-select">
+                  <option value="participant" {% if selected_account_type == 'participant' %}selected{% endif %}>Participant</option>
+                  <option value="client" {% if selected_account_type == 'client' %}selected{% endif %}>Client</option>
+                </select>
+              {% endif %}
+            </div>
+          </div>
+
+          <div id="clientFields" class="client-fields" style="display: none;">
+            <div class="field-group">
+              <label for="public_name" class="field-label">Public Name</label>
+              <div class="field-wrapper">
+                <span class="field-icon">C</span>
+                <input id="public_name" name="public_name" type="text" class="field-input" placeholder="Company, startup, lab, or client name" />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="client_type" class="field-label">Client Type</label>
+              <div class="field-wrapper field-wrapper-select">
+                <select id="client_type" name="client_type" class="field-input field-select">
+                  <option value="company">Company</option>
+                  <option value="startup">Startup</option>
+                  <option value="agency">Agency</option>
+                  <option value="lab">Lab</option>
+                  <option value="individual">Individual</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="logo_url" class="field-label">Logo URL</label>
+              <div class="field-wrapper">
+                <span class="field-icon">L</span>
+                <input id="logo_url" name="logo_url" type="url" class="field-input" placeholder="https://example.com/logo.png" />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="website" class="field-label">Website</label>
+              <div class="field-wrapper">
+                <span class="field-icon">W</span>
+                <input id="website" name="website" type="url" class="field-input" placeholder="https://example.com" />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="location" class="field-label">Location</label>
+              <div class="field-wrapper">
+                <span class="field-icon">M</span>
+                <input id="location" name="location" type="text" class="field-input" placeholder="Bengaluru, India" />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="description" class="field-label">Client Description</label>
+              <div class="field-wrapper">
+                <textarea id="description" name="description" class="field-input field-textarea" placeholder="Tell candidates what kind of client account this is."></textarea>
+              </div>
+            </div>
+          </div>
+
+          {% if form_error %}
+            <p class="login-message login-message-error">{{ form_error }}</p>
+          {% else %}
+            <p class="login-message"></p>
+          {% endif %}
+
+          <button type="submit" class="btn-gradient">
+            <span>Sign Up</span>
+            <span class="btn-arrow">></span>
+          </button>
+        </form>
+
+        <div class="signup-text">
+          <p>
+            Already have an account?
+            <a href="{% url 'login' %}" class="signup-link">Sign in</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const accountType = document.getElementById("account_type");
+    const clientFields = document.getElementById("clientFields");
+    const publicName = document.getElementById("public_name");
+    const lockedAccountType = "{{ locked_account_type }}";
+
+    function toggleClientFields() {
+      const isClient = lockedAccountType === "client" || (accountType && accountType.value === "client");
+      clientFields.style.display = isClient ? "block" : "none";
+      if (publicName) {
+        publicName.required = isClient;
+      }
+    }
+
+    if (clientFields) {
+      if (accountType) {
+        accountType.addEventListener("change", toggleClientFields);
+      }
+      toggleClientFields();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Edit Profile - SeasonShip</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <link rel="stylesheet" href="{% static 'home.css' %}">
+  <link rel="stylesheet" href="{% static 'portfolio.css' %}">
+</head>
+<body class="ss-body">
+<div class="ss-main-layout">
+  {% include "includes/navbar.html" %}
+  {% include "includes/messages.html" %}
+
+  <main class="portfolio-main">
+    <section class="completion-card">
+      <h1 class="section-title-small">Edit profile</h1>
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="profile-form">
+          {{ form.non_field_errors }}
+          {% for field in form %}
+            <div class="profile-form-field">
+              <label>{{ field.label }}</label>
+              {{ field }}
+              {% if field.errors %}
+                <div class="profile-form-error">{{ field.errors|striptags }}</div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+        {% if request.user.participant_profile.resume_file %}
+          <p class="profile-form-help" style="margin-top: 10px;">
+            Current resume:
+            <a href="{{ request.user.participant_profile.resume_file.url }}" target="_blank" rel="noopener">Open file</a>
+          </p>
+        {% endif %}
+        <div style="margin-top:12px;">
+          <button type="submit" class="btn-primary">Save changes</button>
+          <a href="{% url 'portfolio' %}" class="btn-ghost">Cancel</a>
+        </div>
+      </form>
+    </section>
+  </main>
+</div>
+</body>
+</html>
